@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Accounts — Social Media Manager</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --bg-elevated: #f8fafc;
+      --card: #ffffff;
+      --border: #d8dee6;
+      --border-strong: #94a3b8;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --muted: #64748b;
+      --yt: #dc2626;
+      --yt-hover: #b91c1c;
+      --yt-soft: #fef2f2;
+      --li: #0a66c2;
+      --li-hover: #004182;
+      --li-soft: #eff6ff;
+      --green: #16a34a;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0 !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    .page-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.55rem 1rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--text-secondary);
+      background: var(--card);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+
+    .tab-link:hover { border-color: var(--border-strong); color: var(--text); }
+    .tab-link.active { background: var(--text); border-color: var(--text); color: #fff; }
+
+    .stack {
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 650;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .count-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.15rem 0.55rem;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .muted { color: var(--muted); font-size: 0.85rem; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      border: 1px solid transparent;
+      padding: 0.55rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .btn-yt { background: var(--yt); color: #fff; }
+    .btn-yt:hover { background: var(--yt-hover); }
+
+    .btn-li { background: var(--li); color: #fff; }
+    .btn-li:hover { background: var(--li-hover); }
+
+    .btn-danger-ghost {
+      background: #ffffff;
+      border-color: #fecaca;
+      color: var(--yt);
+    }
+
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: var(--yt-soft);
+      border-color: var(--yt);
+    }
+
+    .btn-sm { padding: 0.38rem 0.72rem; font-size: 0.78rem; }
+    .btn:disabled { opacity: 0.58; cursor: not-allowed; }
+
+    .accounts-grid { display: grid; gap: 0.75rem; }
+
+    .account-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem 1rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .account-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .account-logo {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      border-radius: 50% !important;
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    .account-logo-fallback {
+      width: 48px;
+      height: 48px;
+      border-radius: 50% !important;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+
+    .fallback-yt {
+      border: 1px solid #fecaca;
+      background: var(--yt-soft);
+      color: var(--yt);
+    }
+
+    .fallback-li {
+      border: 1px solid #bfdbfe;
+      background: var(--li-soft);
+      color: var(--li);
+    }
+
+    .account-name { font-size: 0.95rem; font-weight: 650; }
+    .account-id { font-size: 0.78rem; color: var(--muted); word-break: break-all; }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      font-size: 0.9rem;
+    }
+
+    .loader-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.9rem;
+      padding: 2rem 1rem;
+      border: 1px dashed var(--border);
+      background: var(--bg-elevated);
+    }
+
+    .loader-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 5px;
+      height: 32px;
+    }
+
+    .loader-bars span {
+      width: 6px;
+      height: 10px;
+      background: var(--yt);
+      animation: eq-bounce 0.95s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    .loader-bars span:nth-child(1) { animation-delay: 0s; }
+    .loader-bars span:nth-child(2) { animation-delay: 0.14s; background: var(--text); }
+    .loader-bars span:nth-child(3) { animation-delay: 0.28s; }
+    .loader-bars span:nth-child(4) { animation-delay: 0.42s; background: var(--text); }
+
+    @keyframes eq-bounce {
+      0%, 100% { height: 8px; opacity: 0.45; }
+      50% { height: 32px; opacity: 1; }
+    }
+
+    .loader-label { font-size: 0.84rem; font-weight: 600; color: var(--text-secondary); }
+
+    .btn-eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 14px;
+    }
+
+    .btn-eq span {
+      width: 3px;
+      height: 4px;
+      background: currentColor;
+      animation: btn-eq-bounce 0.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    .btn-eq span:nth-child(1) { animation-delay: 0s; }
+    .btn-eq span:nth-child(2) { animation-delay: 0.14s; }
+    .btn-eq span:nth-child(3) { animation-delay: 0.28s; }
+    .btn-eq span:nth-child(4) { animation-delay: 0.42s; }
+
+    @keyframes btn-eq-bounce {
+      0%, 100% { height: 4px; opacity: 0.5; }
+      50% { height: 14px; opacity: 1; }
+    }
+
+    .toast {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 70;
+      max-width: 380px;
+      padding: 0.8rem 1rem;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow);
+      font-size: 0.86rem;
+      display: none;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .toast.show { display: flex; }
+    .toast.ok { border-color: var(--green); }
+    .toast.err { border-color: var(--yt); }
+
+    @media (max-width: 640px) {
+      .page-wrap { padding: 1rem 0.85rem 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    {% include "includes/header.html" %}
+
+    <div class="stack">
+      <!-- YouTube Accounts -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            YouTube Accounts
+            <span id="ytCount" class="count-badge">0</span>
+          </h2>
+          <a class="btn btn-yt btn-sm" href="/api/youtube/auth/">+ Connect YouTube</a>
+        </div>
+        <div id="ytContainer" class="accounts-grid">
+          <div class="loader-box">
+            <div class="loader-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+            <div class="loader-label">Loading YouTube accounts...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LinkedIn Accounts -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            LinkedIn Accounts
+            <span id="liCount" class="count-badge">0</span>
+          </h2>
+          <a class="btn btn-li btn-sm" href="/api/linkedin/auth/">+ Connect LinkedIn</a>
+        </div>
+        <div id="liContainer" class="accounts-grid">
+          <div class="loader-box">
+            <div class="loader-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+            <div class="loader-label">Loading LinkedIn accounts...</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    let toastTimer = null;
+
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(';').shift();
+      return '';
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `toast show ${isError ? 'err' : 'ok'}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 4500);
+    }
+
+    function btnLoadingHtml(label = '') {
+      const text = label ? ` ${escapeHtml(label)}` : '';
+      return `<span class="btn-eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span>${text}`;
+    }
+
+    async function loadYouTubeAccounts() {
+      const res = await fetch('/api/youtube/accounts/');
+      const accounts = await res.json();
+      const container = document.getElementById('ytContainer');
+      document.getElementById('ytCount').textContent = accounts.length;
+
+      if (!accounts.length) {
+        container.innerHTML = '<div class="empty-state">No YouTube account connected yet. Click <strong>+ Connect YouTube</strong> above.</div>';
+        return;
+      }
+
+      container.innerHTML = accounts.map(acc => {
+        const name = acc.channel_title || 'YouTube Channel';
+        const logoHtml = acc.channel_logo_url
+          ? `<img class="account-logo" src="${escapeHtml(acc.channel_logo_url)}" alt="${escapeHtml(name)} logo" />`
+          : `<div class="account-logo-fallback fallback-yt">${escapeHtml(name.charAt(0).toUpperCase())}</div>`;
+        return `
+          <div class="account-item">
+            <div class="account-meta">
+              ${logoHtml}
+              <div>
+                <div class="account-name">${escapeHtml(name)}</div>
+                <div class="account-id">Channel ID: ${escapeHtml(acc.channel_id)}</div>
+              </div>
+            </div>
+            <button class="btn btn-danger-ghost btn-sm" type="button" onclick="disconnectYouTube(${acc.id}, this)">Disconnect</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadLinkedInAccounts() {
+      const res = await fetch('/api/linkedin/accounts/');
+      const accounts = await res.json();
+      const container = document.getElementById('liContainer');
+      document.getElementById('liCount').textContent = accounts.length;
+
+      if (!accounts.length) {
+        container.innerHTML = '<div class="empty-state">No LinkedIn account connected yet. Click <strong>+ Connect LinkedIn</strong> above.</div>';
+        return;
+      }
+
+      container.innerHTML = accounts.map(acc => {
+        const name = acc.full_name || 'LinkedIn User';
+        const logoHtml = acc.avatar_url
+          ? `<img class="account-logo" src="${escapeHtml(acc.avatar_url)}" alt="${escapeHtml(name)} avatar" />`
+          : `<div class="account-logo-fallback fallback-li">${escapeHtml(name.charAt(0).toUpperCase())}</div>`;
+        return `
+          <div class="account-item">
+            <div class="account-meta">
+              ${logoHtml}
+              <div>
+                <div class="account-name">${escapeHtml(name)}</div>
+                <div class="account-id">${escapeHtml(acc.email || acc.person_urn)}</div>
+              </div>
+            </div>
+            <button class="btn btn-danger-ghost btn-sm" type="button" onclick="disconnectLinkedIn(${acc.id}, this)">Disconnect</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function disconnectYouTube(id, btnEl) {
+      if (!confirm('Disconnect this YouTube account?')) return;
+      btnEl.disabled = true;
+      btnEl.innerHTML = btnLoadingHtml('Disconnecting...');
+      try {
+        const res = await fetch(`/api/youtube/accounts/${id}/`, {
+          method: 'DELETE',
+          headers: { 'X-CSRFToken': getCookie('csrftoken') }
+        });
+        if (res.ok) {
+          showToast('YouTube account disconnected.');
+          await loadYouTubeAccounts();
+        } else {
+          showToast('Failed to disconnect YouTube account.', true);
+        }
+      } finally {
+        if (btnEl.isConnected) {
+          btnEl.disabled = false;
+          btnEl.textContent = 'Disconnect';
+        }
+      }
+    }
+
+    async function disconnectLinkedIn(id, btnEl) {
+      if (!confirm('Disconnect this LinkedIn account?')) return;
+      btnEl.disabled = true;
+      btnEl.innerHTML = btnLoadingHtml('Disconnecting...');
+      try {
+        const res = await fetch(`/api/linkedin/accounts/${id}/`, {
+          method: 'DELETE',
+          headers: { 'X-CSRFToken': getCookie('csrftoken') }
+        });
+        if (res.ok) {
+          showToast('LinkedIn account disconnected.');
+          await loadLinkedInAccounts();
+        } else {
+          showToast('Failed to disconnect LinkedIn account.', true);
+        }
+      } finally {
+        if (btnEl.isConnected) {
+          btnEl.disabled = false;
+          btnEl.textContent = 'Disconnect';
+        }
+      }
+    }
+
+    loadYouTubeAccounts();
+    loadLinkedInAccounts();
+  </script>
+</body>
+</html>

@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinkedIn — Social Media Manager</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --bg-elevated: #f8fafc;
+      --card: #ffffff;
+      --card-hover: #f8fafc;
+      --border: #d8dee6;
+      --border-strong: #94a3b8;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --muted: #64748b;
+      --accent: #0a66c2;
+      --accent-hover: #004182;
+      --accent-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0 !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    .page-tabs {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-group { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    .tab-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.55rem 1rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--text-secondary);
+      background: var(--card);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+
+    .tab-link:hover { border-color: var(--border-strong); color: var(--text); }
+    .tab-link.active { background: var(--text); border-color: var(--text); color: #ffffff; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 650;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .count-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.15rem 0.55rem;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .muted { color: var(--muted); font-size: 0.85rem; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      border: 1px solid transparent;
+      padding: 0.62rem 1.05rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: #ffffff;
+      border-color: var(--border);
+      color: var(--text-secondary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-danger-ghost {
+      background: #ffffff;
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    .btn-sm { padding: 0.38rem 0.72rem; font-size: 0.78rem; }
+    .btn:disabled { opacity: 0.58; cursor: not-allowed; }
+
+    .toolbar { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+
+    .search-input {
+      width: 240px;
+      padding: 0.45rem 0.75rem;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-family: inherit;
+    }
+
+    .search-input:focus { outline: none; border-color: var(--accent); }
+
+    .posts-grid { display: grid; gap: 0.85rem; }
+
+    .post-card {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .post-card:hover { border-color: var(--border-strong); background: var(--card-hover); }
+    .post-left { display: flex; gap: 0.85rem; min-width: 0; flex: 1; }
+
+    .post-thumb {
+      width: 48px;
+      height: 48px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1px solid #bfdbfe;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .post-info { min-width: 0; flex: 1; }
+
+    .post-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .post-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; font-size: 0.75rem; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.18rem 0.55rem;
+      font-weight: 600;
+    }
+
+    .pill-public { background: var(--green-soft); color: var(--green); border: 1px solid #bbf7d0; }
+    .pill-connections { background: var(--amber-soft); color: var(--amber); border: 1px solid #fde68a; }
+    .pill-author { background: #f1f5f9; color: var(--text-secondary); border: 1px solid var(--border); }
+
+    .post-actions { display: flex; align-items: center; gap: 0.45rem; flex-shrink: 0; flex-wrap: wrap; }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.25rem 1rem;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      font-size: 0.9rem;
+    }
+
+    .field { margin-bottom: 1rem; }
+
+    .field-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.38rem;
+    }
+
+    label { font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    input[type="text"]:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(10, 102, 194, 0.15);
+    }
+
+    textarea { resize: vertical; min-height: 90px; }
+
+    .dropzone {
+      position: relative;
+      border: 1.5px dashed var(--border-strong);
+      background: var(--bg-elevated);
+      padding: 1.25rem 1rem;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(10, 102, 194, 0.04);
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .dropzone-title { font-size: 0.88rem; font-weight: 600; }
+    .dropzone-sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
+
+    .preview-box {
+      display: none;
+      margin-top: 0.75rem;
+      border: 1px solid var(--border);
+      background: #000;
+    }
+
+    .preview-box video { width: 100%; max-height: 180px; display: block; }
+
+    .preview-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0.7rem;
+      background: var(--bg-elevated);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      place-items: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open { display: grid; }
+
+    .modal {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+    }
+
+    .modal h3 { margin: 0 0 0.5rem; font-size: 1.05rem; }
+    .modal p { margin: 0 0 1.25rem; color: var(--muted); font-size: 0.9rem; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 0.6rem; }
+
+    .modal-loading-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.9rem;
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    .modal-loading-overlay.active { display: flex; }
+
+    .loader-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.9rem;
+      padding: 2.5rem 1rem;
+      border: 1px dashed var(--border);
+      background: var(--bg-elevated);
+    }
+
+    .loader-bars { display: inline-flex; align-items: flex-end; gap: 5px; height: 32px; }
+
+    .loader-bars span {
+      width: 6px;
+      height: 10px;
+      background: var(--accent);
+      animation: eq-bounce 0.95s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    .loader-bars span:nth-child(1) { animation-delay: 0s; }
+    .loader-bars span:nth-child(2) { animation-delay: 0.14s; background: var(--text); }
+    .loader-bars span:nth-child(3) { animation-delay: 0.28s; }
+    .loader-bars span:nth-child(4) { animation-delay: 0.42s; background: var(--text); }
+
+    @keyframes eq-bounce {
+      0%, 100% { height: 8px; opacity: 0.45; }
+      50% { height: 32px; opacity: 1; }
+    }
+
+    .loader-label { font-size: 0.84rem; font-weight: 600; color: var(--text-secondary); }
+
+    .loader-subbar {
+      width: 160px;
+      height: 3px;
+      background: var(--border);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .loader-subbar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: var(--accent);
+      animation: slide-bar 1.1s ease-in-out infinite;
+    }
+
+    @keyframes slide-bar {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(240%); }
+    }
+
+    .btn-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+
+    .btn-eq span {
+      width: 3px;
+      height: 4px;
+      background: currentColor;
+      animation: btn-eq-bounce 0.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    .btn-eq span:nth-child(1) { animation-delay: 0s; }
+    .btn-eq span:nth-child(2) { animation-delay: 0.14s; }
+    .btn-eq span:nth-child(3) { animation-delay: 0.28s; }
+    .btn-eq span:nth-child(4) { animation-delay: 0.42s; }
+
+    @keyframes btn-eq-bounce {
+      0%, 100% { height: 4px; opacity: 0.5; }
+      50% { height: 14px; opacity: 1; }
+    }
+
+    .toast {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 70;
+      max-width: 380px;
+      padding: 0.8rem 1rem;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow);
+      font-size: 0.86rem;
+      display: none;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .toast.show { display: flex; }
+    .toast.ok { border-color: var(--green); }
+    .toast.err { border-color: var(--danger); }
+
+    @media (max-width: 640px) {
+      .page-wrap { padding: 1rem 0.85rem 2.5rem; }
+      .post-card { flex-direction: column; }
+      .post-actions { width: 100%; justify-content: flex-end; }
+      .toolbar { width: 100%; }
+      .search-input { width: 100%; flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    {% include "includes/header.html" %}
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">
+          LinkedIn Video Posts
+          <span id="postCount" class="count-badge">0</span>
+        </h2>
+        <div class="toolbar">
+          <input id="searchInput" class="search-input" type="search" placeholder="Search caption or URN..." />
+          <button class="btn btn-secondary btn-sm" type="button" onclick="loadPosts()">Refresh</button>
+          <span id="topActionArea">
+            <button class="btn btn-primary btn-sm" type="button" onclick="openUploadModal()">+ Upload Video</button>
+          </span>
+        </div>
+      </div>
+      <div id="postsList" class="posts-grid">
+        <div class="loader-box">
+          <div class="loader-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <div class="loader-label">Loading LinkedIn posts...</div>
+          <div class="loader-subbar"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Upload Modal -->
+  <div id="uploadModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
+    <div class="modal">
+      <div id="uploadLoadingOverlay" class="modal-loading-overlay" aria-live="polite">
+        <div class="loader-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <div class="loader-label">Uploading video to LinkedIn...</div>
+        <div class="loader-subbar"></div>
+        <div class="muted" style="font-size:0.78rem;">Please wait, do not close this window.</div>
+      </div>
+      <div class="card-header" style="margin-bottom: 1rem;">
+        <h3 id="uploadModalTitle" style="margin: 0;">Upload Video to LinkedIn</h3>
+        <button class="btn btn-secondary btn-sm" type="button" onclick="closeUploadModal()">Close</button>
+      </div>
+      <form id="uploadForm">
+        <div class="field">
+          <div class="field-label-row">
+            <label for="accountSelect">LinkedIn Account</label>
+          </div>
+          <select id="accountSelect" name="account_id" required></select>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label for="commentary">Post Caption</label>
+          </div>
+          <textarea id="commentary" name="commentary" placeholder="Write a caption for your LinkedIn video post..."></textarea>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label for="visibility">Visibility</label>
+          </div>
+          <select id="visibility" name="visibility">
+            <option value="PUBLIC" selected>Public (Anyone on LinkedIn)</option>
+            <option value="CONNECTIONS">Connections Only</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label>Video File</label>
+          </div>
+          <div id="dropzone" class="dropzone">
+            <input id="video" name="video" type="file" accept="video/*" required />
+            <div class="dropzone-title">Drop your video here or click to browse</div>
+            <div class="dropzone-sub">MP4, MOV, WebM supported</div>
+          </div>
+          <div id="previewBox" class="preview-box">
+            <video id="videoPreview" controls muted></video>
+            <div class="preview-meta">
+              <span id="fileNameLabel"></span>
+              <span id="fileSizeLabel"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn btn-secondary btn-sm" type="button" onclick="closeUploadModal()">Cancel</button>
+          <button id="uploadBtn" class="btn btn-primary btn-sm" type="submit">Publish to LinkedIn</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Post Modal -->
+  <div id="editModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal">
+      <h3 id="editModalTitle" style="margin-bottom: 1rem;">Edit LinkedIn Post</h3>
+      <form id="editForm">
+        <div class="field">
+          <div class="field-label-row">
+            <label for="editCommentary">Post Caption</label>
+          </div>
+          <textarea id="editCommentary" rows="4" required></textarea>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary btn-sm" type="button" onclick="closeEditModal()">Cancel</button>
+          <button id="saveEditBtn" class="btn btn-primary btn-sm" type="submit">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal">
+      <h3 id="deleteModalTitle">Delete post from LinkedIn?</h3>
+      <p id="deleteModalBody">This will permanently remove the post from LinkedIn.</p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary btn-sm" type="button" onclick="closeDeleteModal()">Cancel</button>
+        <button id="confirmDeleteBtn" class="btn btn-primary btn-sm" type="button">Delete Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    let allPosts = [];
+    let connectedAccounts = [];
+    let pendingEditUrn = null;
+    let pendingDeleteUrn = null;
+    let previewObjectUrl = null;
+    let toastTimer = null;
+
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(';').shift();
+      return '';
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `toast show ${isError ? 'err' : 'ok'}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 4500);
+    }
+
+    function renderLoader(label = 'Loading...') {
+      return `
+        <div class="loader-box">
+          <div class="loader-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <div class="loader-label">${escapeHtml(label)}</div>
+          <div class="loader-subbar"></div>
+        </div>
+      `;
+    }
+
+    function btnLoadingHtml(label = '') {
+      const text = label ? ` ${escapeHtml(label)}` : '';
+      return `<span class="btn-eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span>${text}`;
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 B';
+      const units = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(1024));
+      return `${(bytes / Math.pow(1024, i)).toFixed(1)} ${units[i]}`;
+    }
+
+    async function loadAccountOptions() {
+      const res = await fetch('/api/linkedin/accounts/');
+      connectedAccounts = await res.json();
+      const select = document.getElementById('accountSelect');
+      const uploadBtn = document.getElementById('uploadBtn');
+      const topAction = document.getElementById('topActionArea');
+
+      if (!connectedAccounts.length) {
+        topAction.innerHTML = '<a class="btn btn-primary btn-sm" href="/api/linkedin/auth/">+ Connect LinkedIn</a>';
+        select.innerHTML = '<option value="">No account connected</option>';
+        uploadBtn.disabled = true;
+        return;
+      }
+
+      topAction.innerHTML = '<button class="btn btn-primary btn-sm" type="button" onclick="openUploadModal()">+ Upload Video</button>';
+      uploadBtn.disabled = false;
+      select.innerHTML = connectedAccounts.map(acc => `
+        <option value="${acc.id}">${escapeHtml(acc.full_name || acc.person_urn)}</option>
+      `).join('');
+    }
+
+    async function openUploadModal() {
+      await loadAccountOptions();
+      document.getElementById('uploadModal').classList.add('open');
+    }
+
+    function closeUploadModal() {
+      document.getElementById('uploadModal').classList.remove('open');
+    }
+
+    function renderPosts() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = allPosts.filter(p =>
+        (p.commentary || '').toLowerCase().includes(query) ||
+        p.post_urn.toLowerCase().includes(query)
+      );
+
+      document.getElementById('postCount').textContent = allPosts.length;
+      const list = document.getElementById('postsList');
+
+      if (!connectedAccounts.length) {
+        list.innerHTML = '<div class="empty-state">No LinkedIn account connected yet.<div style="margin-top:0.85rem;"><a class="btn btn-primary btn-sm" href="/api/linkedin/auth/">+ Connect LinkedIn</a></div></div>';
+        return;
+      }
+
+      if (!filtered.length) {
+        list.innerHTML = allPosts.length
+          ? '<div class="empty-state">No posts match your search.</div>'
+          : '<div class="empty-state">No LinkedIn video posts yet. Click <strong>+ Upload Video</strong> above.</div>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(p => {
+        const visClass = p.visibility === 'CONNECTIONS' ? 'pill-connections' : 'pill-public';
+        return `
+          <article class="post-card">
+            <div class="post-left">
+              <div class="post-thumb" aria-hidden="true">in</div>
+              <div class="post-info">
+                <div class="post-title">${escapeHtml(p.commentary || '(No caption)')}</div>
+                <div class="post-tags">
+                  <span class="pill ${visClass}">${escapeHtml(p.visibility)}</span>
+                  <span class="pill pill-author">${escapeHtml(p.author_name || 'LinkedIn')}</span>
+                  <span class="muted">${escapeHtml(p.post_urn)}</span>
+                </div>
+              </div>
+            </div>
+            <div class="post-actions">
+              ${p.post_url ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(p.post_url)}" target="_blank" rel="noopener">View</a>` : ''}
+              <button class="btn btn-secondary btn-sm" type="button" onclick="openEditModal('${escapeHtml(p.post_urn)}')">Edit</button>
+              <button class="btn btn-danger-ghost btn-sm" type="button" onclick="openDeleteModal('${escapeHtml(p.post_urn)}')">Delete</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    async function loadPosts() {
+      const list = document.getElementById('postsList');
+      list.innerHTML = renderLoader('Loading LinkedIn posts...');
+      await loadAccountOptions();
+      const res = await fetch('/api/linkedin/posts/');
+      allPosts = await res.json();
+      renderPosts();
+    }
+
+    function openEditModal(postUrn) {
+      const post = allPosts.find(p => p.post_urn === postUrn);
+      if (!post) return;
+      pendingEditUrn = postUrn;
+      document.getElementById('editCommentary').value = post.commentary || '';
+      document.getElementById('editModal').classList.add('open');
+    }
+
+    function closeEditModal() {
+      pendingEditUrn = null;
+      document.getElementById('editModal').classList.remove('open');
+    }
+
+    document.getElementById('editForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!pendingEditUrn) return;
+      const btn = document.getElementById('saveEditBtn');
+      const postUrn = pendingEditUrn;
+      btn.disabled = true;
+      btn.innerHTML = btnLoadingHtml('Saving...');
+
+      try {
+        const res = await fetch(`/api/linkedin/posts/${encodeURIComponent(postUrn)}/`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+          },
+          body: JSON.stringify({
+            commentary: document.getElementById('editCommentary').value
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          showToast('LinkedIn post updated.');
+          closeEditModal();
+          await loadPosts();
+        } else {
+          showToast(data.detail || JSON.stringify(data), true);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Changes';
+      }
+    });
+
+    function openDeleteModal(postUrn) {
+      pendingDeleteUrn = postUrn;
+      document.getElementById('deleteModalBody').textContent =
+        `Are you sure you want to permanently delete "${postUrn}" from LinkedIn?`;
+      document.getElementById('deleteModal').classList.add('open');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteUrn = null;
+      document.getElementById('deleteModal').classList.remove('open');
+    }
+
+    document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+      if (!pendingDeleteUrn) return;
+      const btn = document.getElementById('confirmDeleteBtn');
+      const postUrn = pendingDeleteUrn;
+      btn.disabled = true;
+      btn.innerHTML = btnLoadingHtml('Deleting...');
+
+      try {
+        const res = await fetch(`/api/linkedin/posts/${encodeURIComponent(postUrn)}/`, {
+          method: 'DELETE',
+          headers: { 'X-CSRFToken': getCookie('csrftoken') }
+        });
+        if (res.ok) {
+          showToast('Deleted post from LinkedIn.');
+          closeDeleteModal();
+          await loadPosts();
+        } else {
+          const err = await res.json().catch(() => ({}));
+          showToast(err.detail || 'Failed to delete post.', true);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Delete Permanently';
+      }
+    });
+
+    document.getElementById('searchInput').addEventListener('input', renderPosts);
+
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('video');
+
+    function handleFileSelection(file) {
+      const previewBox = document.getElementById('previewBox');
+      const previewVideo = document.getElementById('videoPreview');
+      if (previewObjectUrl) {
+        URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl = null;
+      }
+      if (!file) {
+        previewBox.style.display = 'none';
+        return;
+      }
+      previewObjectUrl = URL.createObjectURL(file);
+      previewVideo.src = previewObjectUrl;
+      document.getElementById('fileNameLabel').textContent = file.name;
+      document.getElementById('fileSizeLabel').textContent = formatBytes(file.size);
+      previewBox.style.display = 'block';
+    }
+
+    fileInput.addEventListener('change', (e) => handleFileSelection(e.target.files[0]));
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', () => dropzone.classList.remove('dragover'));
+
+    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('uploadBtn');
+      const overlay = document.getElementById('uploadLoadingOverlay');
+      btn.disabled = true;
+      btn.innerHTML = btnLoadingHtml('Uploading...');
+      overlay.classList.add('active');
+
+      try {
+        const formData = new FormData(e.target);
+        const res = await fetch('/api/linkedin/posts/', {
+          method: 'POST',
+          headers: { 'X-CSRFToken': getCookie('csrftoken') },
+          body: formData
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          showToast('Video published to LinkedIn!');
+          e.target.reset();
+          handleFileSelection(null);
+          closeUploadModal();
+          await loadPosts();
+        } else {
+          showToast(data.detail || JSON.stringify(data), true);
+        }
+      } catch (err) {
+        showToast('Upload failed: ' + err.message, true);
+      } finally {
+        overlay.classList.remove('active');
+        btn.disabled = false;
+        btn.textContent = 'Publish to LinkedIn';
+      }
+    });
+
+    loadPosts();
+  </script>
+</body>
+</html>

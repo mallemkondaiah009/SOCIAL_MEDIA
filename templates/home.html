@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Media Manager</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --bg-elevated: #f8fafc;
+      --card: #ffffff;
+      --border: #d8dee6;
+      --border-strong: #94a3b8;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --muted: #64748b;
+      --yt: #dc2626;
+      --yt-hover: #b91c1c;
+      --yt-soft: #fef2f2;
+      --li: #0a66c2;
+      --li-hover: #004182;
+      --li-soft: #eff6ff;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0 !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3rem;
+    }
+
+    .page-title {
+      margin: 0 0 0.35rem;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .page-sub {
+      margin: 0 0 1.5rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .platforms-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+
+    .platform-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .platform-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .platform-icon {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .icon-yt {
+      background: var(--yt-soft);
+      color: var(--yt);
+      border: 1px solid #fecaca;
+    }
+
+    .icon-li {
+      background: var(--li-soft);
+      color: var(--li);
+      border: 1px solid #bfdbfe;
+    }
+
+    .platform-name {
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .platform-desc {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .count-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.6rem 1.05rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn-yt { background: var(--yt); color: #fff; }
+    .btn-yt:hover { background: var(--yt-hover); }
+
+    .btn-li { background: var(--li); color: #fff; }
+    .btn-li:hover { background: var(--li-hover); }
+
+    .btn-secondary {
+      background: #ffffff;
+      border-color: var(--border);
+      color: var(--text-secondary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    @media (max-width: 720px) {
+      .platforms-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    {% include "includes/header.html" %}
+
+    <div style="margin-bottom:1.25rem;">
+      <h1 class="page-title">Platforms</h1>
+      <p class="page-sub" style="margin-bottom:0;">Choose a platform to manage connected accounts, upload videos, edit, and delete posts.</p>
+    </div>
+
+    <div class="platforms-grid">
+      <!-- YouTube -->
+      <section class="card">
+        <div>
+          <div class="platform-head">
+            <div class="platform-brand">
+              <div class="platform-icon icon-yt" aria-hidden="true">
+                <svg width="26" height="19" viewBox="0 0 24 17">
+                  <path fill="#FF0000" d="M23.5 2.7A3 3 0 0 0 21.4.6C19.5 0 12 0 12 0S4.5 0 2.6.6A3 3 0 0 0 .5 2.7 31.3 31.3 0 0 0 0 8.5a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8z"/>
+                  <path fill="#FFFFFF" d="M9.6 12.1 15.8 8.5 9.6 4.9v7.2z"/>
+                </svg>
+              </div>
+              <div>
+                <div class="platform-name">YouTube</div>
+                <div class="platform-desc">Upload, embed, edit, delete videos &amp; manage comments</div>
+              </div>
+            </div>
+            <span id="ytCount" class="count-badge">0 channels</span>
+          </div>
+        </div>
+        <div class="actions">
+          <a id="ytActionBtn" class="btn btn-yt" href="/youtube/">YouTube Upload</a>
+        </div>
+      </section>
+
+      <!-- LinkedIn -->
+      <section class="card">
+        <div>
+          <div class="platform-head">
+            <div class="platform-brand">
+              <div class="platform-icon icon-li" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24">
+                  <path fill="#0A66C2" d="M22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+                  <path fill="#FFFFFF" d="M7.119 20.452H3.555V9h3.564v11.452zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zM20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286z"/>
+                </svg>
+              </div>
+              <div>
+                <div class="platform-name">LinkedIn</div>
+                <div class="platform-desc">Upload video posts, edit captions &amp; delete posts</div>
+              </div>
+            </div>
+            <span id="liCount" class="count-badge">0 accounts</span>
+          </div>
+        </div>
+        <div class="actions">
+          <a id="liActionBtn" class="btn btn-li" href="/linkedin/">LinkedIn Upload</a>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    async function loadCounts() {
+      try {
+        const [ytRes, liRes] = await Promise.all([
+          fetch('/api/youtube/accounts/'),
+          fetch('/api/linkedin/accounts/')
+        ]);
+        const yt = await ytRes.json();
+        const li = await liRes.json();
+        document.getElementById('ytCount').textContent = `${yt.length} channel${yt.length === 1 ? '' : 's'}`;
+        document.getElementById('liCount').textContent = `${li.length} account${li.length === 1 ? '' : 's'}`;
+
+        const ytBtn = document.getElementById('ytActionBtn');
+        if (!yt.length) {
+          ytBtn.textContent = '+ Connect YouTube';
+          ytBtn.href = '/api/youtube/auth/';
+        }
+        const liBtn = document.getElementById('liActionBtn');
+        if (!li.length) {
+          liBtn.textContent = '+ Connect LinkedIn';
+          liBtn.href = '/api/linkedin/auth/';
+        }
+      } catch (e) {}
+    }
+    loadCounts();
+  </script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Video Upload — YouTube Manager</title>
+  <title>YouTube — Social Media Manager</title>
   <style>
     :root {
       --bg: #f3f5f8;
@@ -79,16 +79,8 @@
       transition: all 0.15s ease;
     }
 
-    .tab-link:hover {
-      border-color: var(--border-strong);
-      color: var(--text);
-    }
-
-    .tab-link.active {
-      background: var(--text);
-      border-color: var(--text);
-      color: #ffffff;
-    }
+    .tab-link:hover { border-color: var(--border-strong); color: var(--text); }
+    .tab-link.active { background: var(--text); border-color: var(--text); color: #ffffff; }
 
     .card {
       background: var(--card);
@@ -124,10 +116,7 @@
       color: var(--text-secondary);
     }
 
-    .muted {
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
+    .muted { color: var(--muted); font-size: 0.85rem; }
 
     .btn {
       display: inline-flex;
@@ -145,14 +134,8 @@
       font-family: inherit;
     }
 
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
-    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
 
     .btn-secondary {
       background: #ffffff;
@@ -178,10 +161,7 @@
       color: var(--accent-hover);
     }
 
-    .btn-sm {
-      padding: 0.38rem 0.72rem;
-      font-size: 0.78rem;
-    }
+    .btn-sm { padding: 0.38rem 0.72rem; font-size: 0.78rem; }
 
     .btn-icon {
       padding: 0.34rem;
@@ -192,17 +172,9 @@
       justify-content: center;
     }
 
-    .btn:disabled {
-      opacity: 0.58;
-      cursor: not-allowed;
-    }
+    .btn:disabled { opacity: 0.58; cursor: not-allowed; }
 
-    .toolbar {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      flex-wrap: wrap;
-    }
+    .toolbar { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
 
     .search-input {
       width: 240px;
@@ -214,15 +186,9 @@
       font-family: inherit;
     }
 
-    .search-input:focus {
-      outline: none;
-      border-color: var(--blue);
-    }
+    .search-input:focus { outline: none; border-color: var(--blue); }
 
-    .videos-grid {
-      display: grid;
-      gap: 0.85rem;
-    }
+    .videos-grid { display: grid; gap: 0.85rem; }
 
     .video-card {
       display: flex;
@@ -240,12 +206,7 @@
       background: var(--card-hover);
     }
 
-    .video-left {
-      display: flex;
-      gap: 0.85rem;
-      min-width: 0;
-      flex: 1;
-    }
+    .video-left { display: flex; gap: 0.85rem; min-width: 0; flex: 1; }
 
     .video-embed {
       width: 280px;
@@ -256,17 +217,9 @@
       overflow: hidden;
     }
 
-    .video-embed iframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-      display: block;
-    }
+    .video-embed iframe { width: 100%; height: 100%; border: 0; display: block; }
 
-    .video-info {
-      min-width: 0;
-      flex: 1;
-    }
+    .video-info { min-width: 0; flex: 1; }
 
     .video-title {
       font-size: 0.96rem;
@@ -332,10 +285,7 @@
       font-size: 0.9rem;
     }
 
-    /* Form */
-    .field {
-      margin-bottom: 1rem;
-    }
+    .field { margin-bottom: 1rem; }
 
     .field-label-row {
       display: flex;
@@ -344,20 +294,10 @@
       margin-bottom: 0.38rem;
     }
 
-    label {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
+    label { font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); }
+    .char-count { font-size: 0.75rem; color: var(--muted); }
 
-    .char-count {
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    input[type="text"],
-    textarea,
-    select {
+    input[type="text"], textarea, select {
       width: 100%;
       padding: 0.65rem 0.85rem;
       border: 1px solid var(--border);
@@ -367,18 +307,13 @@
       font-family: inherit;
     }
 
-    input[type="text"]:focus,
-    textarea:focus,
-    select:focus {
+    input[type="text"]:focus, textarea:focus, select:focus {
       outline: none;
       border-color: var(--blue);
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
     }
 
-    textarea {
-      resize: vertical;
-      min-height: 80px;
-    }
+    textarea { resize: vertical; min-height: 80px; }
 
     .dropzone {
       position: relative;
@@ -389,8 +324,7 @@
       cursor: pointer;
     }
 
-    .dropzone:hover,
-    .dropzone.dragover {
+    .dropzone:hover, .dropzone.dragover {
       border-color: var(--accent);
       background: rgba(220, 38, 38, 0.04);
     }
@@ -404,16 +338,8 @@
       height: 100%;
     }
 
-    .dropzone-title {
-      font-size: 0.88rem;
-      font-weight: 600;
-    }
-
-    .dropzone-sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 0.2rem;
-    }
+    .dropzone-title { font-size: 0.88rem; font-weight: 600; }
+    .dropzone-sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
 
     .preview-box {
       display: none;
@@ -422,11 +348,7 @@
       background: #000;
     }
 
-    .preview-box video {
-      width: 100%;
-      max-height: 180px;
-      display: block;
-    }
+    .preview-box video { width: 100%; max-height: 180px; display: block; }
 
     .preview-meta {
       display: flex;
@@ -438,7 +360,6 @@
       color: var(--muted);
     }
 
-    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -452,6 +373,7 @@
     .modal-backdrop.open { display: grid; }
 
     .modal {
+      position: relative;
       width: 100%;
       max-width: 480px;
       max-height: 90vh;
@@ -462,28 +384,10 @@
       box-shadow: var(--shadow);
     }
 
-    .modal-wide {
-      max-width: 560px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .modal h3 {
-      margin: 0 0 0.5rem;
-      font-size: 1.05rem;
-    }
-
-    .modal p {
-      margin: 0 0 1.25rem;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 0.6rem;
-    }
+    .modal-wide { max-width: 560px; display: flex; flex-direction: column; }
+    .modal h3 { margin: 0 0 0.5rem; font-size: 1.05rem; }
+    .modal p { margin: 0 0 1.25rem; color: var(--muted); font-size: 0.9rem; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 0.6rem; }
 
     .comments-scroll {
       overflow-y: auto;
@@ -508,10 +412,7 @@
       margin-bottom: 0.3rem;
     }
 
-    .comment-author {
-      font-weight: 650;
-      color: var(--text);
-    }
+    .comment-author { font-weight: 650; color: var(--text); }
 
     .comment-text {
       font-size: 0.88rem;
@@ -558,7 +459,6 @@
     .toast.ok { border-color: var(--green); }
     .toast.err { border-color: var(--accent); }
 
-    /* Mini Equalizer Spinner for Buttons */
     .btn-eq {
       display: inline-flex;
       align-items: flex-end;
@@ -583,7 +483,6 @@
       50% { height: 14px; opacity: 1; }
     }
 
-    /* Amazing Sharp Equalizer + Dual-Frame Loader */
     .loader-box {
       display: flex;
       flex-direction: column;
@@ -619,12 +518,7 @@
       50% { height: 32px; opacity: 1; }
     }
 
-    .loader-label {
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      letter-spacing: 0.02em;
-    }
+    .loader-label { font-size: 0.84rem; font-weight: 600; color: var(--text-secondary); letter-spacing: 0.02em; }
 
     .loader-subbar {
       width: 160px;
@@ -648,10 +542,6 @@
       100% { transform: translateX(240%); }
     }
 
-    .modal {
-      position: relative;
-    }
-
     .modal-loading-overlay {
       position: absolute;
       inset: 0;
@@ -666,9 +556,7 @@
       text-align: center;
     }
 
-    .modal-loading-overlay.active {
-      display: flex;
-    }
+    .modal-loading-overlay.active { display: flex; }
 
     @media (max-width: 780px) {
       .video-card { flex-direction: column; }
@@ -686,15 +574,8 @@
 </head>
 <body>
   <div class="page-wrap">
-    <nav class="page-tabs" aria-label="Pages">
-      <div class="tab-group">
-        <a class="tab-link active" href="/">Video Upload</a>
-        <a class="tab-link" href="/youtube-accounts/">YouTube Accounts</a>
-      </div>
-      <button class="btn btn-primary" type="button" onclick="openUploadModal()">+ Upload Video</button>
-    </nav>
+    {% include "includes/header.html" %}
 
-    <!-- All Uploaded Videos -->
     <section class="card">
       <div class="card-header">
         <h2 class="card-title">
@@ -704,6 +585,9 @@
         <div class="toolbar">
           <input id="searchInput" class="search-input" type="search" placeholder="Search title or ID..." />
           <button class="btn btn-secondary btn-sm" type="button" onclick="loadVideos(true)">Refresh</button>
+          <span id="topActionArea">
+            <button class="btn btn-primary btn-sm" type="button" onclick="openUploadModal()">+ Upload Video</button>
+          </span>
         </div>
       </div>
       <div id="videosList" class="videos-grid">
@@ -875,6 +759,7 @@
 
   <script>
     let allVideos = [];
+    let connectedAccounts = [];
     let pendingDeleteId = null;
     let pendingDeleteCommentId = null;
     let pendingEditId = null;
@@ -918,18 +803,21 @@
 
     async function loadChannelOptions() {
       const res = await fetch('/api/youtube/accounts/');
-      const accounts = await res.json();
+      connectedAccounts = await res.json();
       const select = document.getElementById('accountSelect');
       const uploadBtn = document.getElementById('uploadBtn');
+      const topAction = document.getElementById('topActionArea');
 
-      if (!accounts.length) {
-        select.innerHTML = '<option value="">No account connected (open YouTube Accounts tab)</option>';
+      if (!connectedAccounts.length) {
+        topAction.innerHTML = '<a class="btn btn-primary btn-sm" href="/api/youtube/auth/">+ Connect YouTube</a>';
+        select.innerHTML = '<option value="">No account connected</option>';
         uploadBtn.disabled = true;
         return;
       }
 
+      topAction.innerHTML = '<button class="btn btn-primary btn-sm" type="button" onclick="openUploadModal()">+ Upload Video</button>';
       uploadBtn.disabled = false;
-      select.innerHTML = accounts.map(acc => `
+      select.innerHTML = connectedAccounts.map(acc => `
         <option value="${acc.id}">${escapeHtml(acc.channel_title || acc.channel_id)}</option>
       `).join('');
     }
@@ -952,6 +840,11 @@
 
       document.getElementById('videoCount').textContent = allVideos.length;
       const list = document.getElementById('videosList');
+
+      if (!connectedAccounts.length) {
+        list.innerHTML = '<div class="empty-state">No YouTube account connected yet.<div style="margin-top:0.85rem;"><a class="btn btn-primary btn-sm" href="/api/youtube/auth/">+ Connect YouTube</a></div></div>';
+        return;
+      }
 
       if (!filtered.length) {
         list.innerHTML = allVideos.length
@@ -1011,6 +904,7 @@
     async function loadVideos(forceSync = false) {
       const list = document.getElementById('videosList');
       list.innerHTML = renderLoader('Fetching videos & stats from YouTube...');
+      await loadChannelOptions();
       const url = forceSync ? '/api/youtube/videos/?sync=1' : '/api/youtube/videos/';
       const res = await fetch(url);
       allVideos = await res.json();

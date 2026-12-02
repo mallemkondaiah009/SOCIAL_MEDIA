@@ -14,7 +14,7 @@ from .views import (
 )
 
 urlpatterns = [
-    path('', VideoUploadPageView.as_view(), name='youtube-video-upload-page'),
+    path('youtube/', VideoUploadPageView.as_view(), name='youtube-video-upload-page'),
     path('youtube-accounts/', YouTubeAccountsPageView.as_view(), name='youtube-accounts-page'),
     path('api/youtube/auth/', YouTubeAuthView.as_view(), name='youtube-auth'),
     path('api/youtube/callback/', YouTubeCallbackView.as_view(), name='youtube-callback'),

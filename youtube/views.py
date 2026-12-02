@@ -41,14 +41,14 @@ class VideoUploadPageView(View):
     """Render the video upload and management page."""
 
     def get(self, request):
-        return render(request, 'youtube/video_upload.html')
+        return render(request, 'youtube.html')
 
 
 class YouTubeAccountsPageView(View):
-    """Render the YouTube accounts page."""
+    """Render the social accounts page."""
 
     def get(self, request):
-        return render(request, 'youtube/youtube_accounts.html')
+        return render(request, 'social_accounts.html')
 
 
 class YouTubeAuthView(APIView):
@@ -108,7 +108,7 @@ class YouTubeCallbackView(APIView):
             _sync_account_videos(account)
         except Exception:
             logger.exception('Failed to sync videos on OAuth callback')
-        return redirect('/youtube-accounts/')
+        return redirect('/social-accounts/')
 
 
 def _sync_account_videos(account):
