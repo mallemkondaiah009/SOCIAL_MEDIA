@@ -6,7 +6,9 @@ class YouTubeAccount(models.Model):
 
     channel_id = models.CharField(max_length=128, unique=True)
     channel_title = models.CharField(max_length=255, blank=True, default='')
-    access_token = models.TextField()
+    channel_logo_url = models.URLField(blank=True, default='')
+    is_active = models.BooleanField(default=True)
+    access_token = models.TextField(blank=True, default='')
     refresh_token = models.TextField(blank=True, default='')
     token_uri = models.CharField(max_length=255, default='https://oauth2.googleapis.com/token')
     scopes = models.TextField(blank=True, default='')

@@ -6,7 +6,8 @@ from .models import VideoRecord, YouTubeAccount
 
 @admin.register(YouTubeAccount)
 class YouTubeAccountAdmin(admin.ModelAdmin):
-    list_display = ('channel_title', 'channel_id', 'has_refresh_token', 'updated_at')
+    list_display = ('channel_title', 'channel_id', 'is_active', 'has_refresh_token', 'updated_at')
+    list_filter = ('is_active',)
     search_fields = ('channel_title', 'channel_id')
     readonly_fields = ('channel_id', 'updated_at')
     ordering = ('-updated_at',)

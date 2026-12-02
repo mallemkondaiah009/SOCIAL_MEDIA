@@ -189,3 +189,43 @@ class YouTubeApiTests(TestCase):
         response = self.client.delete('/api/youtube/videos/yt_cmt_777/comments/c1/')
         self.assertEqual(response.status_code, 204)
         mock_delete_comment.assert_called_once_with(self.account, 'c1')
+
+    @patch('youtube.views.fetch_video_statistics')
+    @patch('youtube.views.fetch_channel_videos')
+    def test_sync_channel_videos_when_empty(self, mock_fetch_videos, mock_stats):
+        mock_fetch_videos.return_value = [
+            {
+                'youtube_video_id': 'yt_sync_888',
+                'title': 'Synced Video',
+                'description': 'From YouTube',
+                'privacy_status': 'public',
+                'youtube_url': 'https://youtu.be/yt_sync_888',
+                'embed_code': '<iframe src="https://www.youtube.com/embed/yt_sync_888"></iframe>',
+            }
+        ]
+        mock_stats.return_value = {
+            'yt_sync_888': {'view_count': 10, 'like_count': 2, 'comment_count': 1}
+        }
+
+        response = self.client.get('/api/youtube/videos/')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data[0]['youtube_video_id'], 'yt_sync_888')
+        self.assertTrue(VideoRecord.objects.filter(youtube_video_id='yt_sync_888').exists())
+
+    def test_disconnect_account_marks_inactive_and_preserves_videos(self):
+        VideoRecord.objects.create(
+            account=self.account,
+            youtube_video_id='yt_keep_999',
+            title='Keep Me',
+            privacy_status='private',
+            youtube_url='https://youtu.be/yt_keep_999',
+        )
+
+        response = self.client.delete(f'/api/youtube/accounts/{self.account.id}/')
+        self.assertEqual(response.status_code, 204)
+
+        self.account.refresh_from_db()
+        self.assertFalse(self.account.is_active)
+        self.assertEqual(self.account.access_token, '')
+        self.assertTrue(VideoRecord.objects.filter(youtube_video_id='yt_keep_999').exists())

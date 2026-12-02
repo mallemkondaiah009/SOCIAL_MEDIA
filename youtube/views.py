@@ -1,5 +1,8 @@
+import logging
 import os
 import tempfile
+
+logger = logging.getLogger(__name__)
 
 from django.core.cache import cache
 from django.shortcuts import redirect, render
@@ -23,6 +26,8 @@ from .services import (
     delete_video,
     delete_video_comment,
     fetch_channel_info,
+    fetch_channel_logo,
+    fetch_channel_videos,
     fetch_video_comments,
     fetch_video_statistics,
     post_video_comment,
@@ -83,9 +88,11 @@ class YouTubeCallbackView(APIView):
         flow.fetch_token(authorization_response=request.build_absolute_uri())
         creds = flow.credentials
 
-        channel_id, channel_title = fetch_channel_info(creds)
+        channel_id, channel_title, channel_logo_url = fetch_channel_info(creds)
         defaults = {
             'channel_title': channel_title,
+            'channel_logo_url': channel_logo_url,
+            'is_active': True,
             'access_token': creds.token,
             'token_uri': creds.token_uri or 'https://oauth2.googleapis.com/token',
             'scopes': ' '.join(creds.scopes or []),
@@ -93,29 +100,61 @@ class YouTubeCallbackView(APIView):
         if creds.refresh_token:
             defaults['refresh_token'] = creds.refresh_token
 
-        YouTubeAccount.objects.update_or_create(
+        account, _ = YouTubeAccount.objects.update_or_create(
             channel_id=channel_id,
             defaults=defaults,
         )
+        try:
+            _sync_account_videos(account)
+        except Exception:
+            logger.exception('Failed to sync videos on OAuth callback')
         return redirect('/youtube-accounts/')
 
 
+def _sync_account_videos(account):
+    """Sync uploaded videos from YouTube into VideoRecord for the given account."""
+    for item in fetch_channel_videos(account):
+        VideoRecord.objects.update_or_create(
+            youtube_video_id=item['youtube_video_id'],
+            defaults={
+                'account': account,
+                'title': item['title'],
+                'description': item['description'],
+                'privacy_status': item['privacy_status'],
+                'youtube_url': item['youtube_url'],
+                'embed_code': item['embed_code'],
+            },
+        )
+
+
 class YouTubeAccountListView(APIView):
-    """List connected YouTube channels."""
+    """List active connected YouTube channels."""
 
     def get(self, request):
-        accounts = YouTubeAccount.objects.all()
+        accounts = list(YouTubeAccount.objects.filter(is_active=True))
+        for account in accounts:
+            if not account.channel_logo_url:
+                try:
+                    logo_url = fetch_channel_logo(account)
+                    if logo_url:
+                        account.channel_logo_url = logo_url
+                        account.save(update_fields=['channel_logo_url'])
+                except Exception:
+                    pass
         return Response(YouTubeAccountSerializer(accounts, many=True).data)
 
 
 class YouTubeAccountDetailView(APIView):
-    """Disconnect a stored YouTube channel locally."""
+    """Mark a YouTube channel inactive (soft disconnect) while keeping its records."""
 
     def delete(self, request, pk):
-        account = YouTubeAccount.objects.filter(pk=pk).first()
+        account = YouTubeAccount.objects.filter(pk=pk, is_active=True).first()
         if not account:
             return Response({'detail': 'Account not found.'}, status=status.HTTP_404_NOT_FOUND)
-        account.delete()
+        account.is_active = False
+        account.access_token = ''
+        account.refresh_token = ''
+        account.save(update_fields=['is_active', 'access_token', 'refresh_token', 'updated_at'])
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -125,7 +164,15 @@ class VideoListCreateView(APIView):
     parser_classes = [MultiPartParser, FormParser]
 
     def get(self, request):
-        videos = list(VideoRecord.objects.select_related('account').all())
+        force_sync = request.query_params.get('sync') == '1'
+        for account in YouTubeAccount.objects.filter(is_active=True):
+            if force_sync or not account.videos.exists():
+                try:
+                    _sync_account_videos(account)
+                except Exception:
+                    logger.exception('Failed to sync videos on list request')
+
+        videos = list(VideoRecord.objects.select_related('account').filter(account__is_active=True))
         for video in videos:
             if not video.embed_code:
                 video.embed_code = build_embed_iframe(video.youtube_video_id)
@@ -161,9 +208,9 @@ class VideoListCreateView(APIView):
 
         account_id = data.get('account_id')
         if account_id:
-            account = YouTubeAccount.objects.filter(pk=account_id).first()
+            account = YouTubeAccount.objects.filter(pk=account_id, is_active=True).first()
         else:
-            account = YouTubeAccount.objects.first()
+            account = YouTubeAccount.objects.filter(is_active=True).first()
 
         if not account:
             return Response(

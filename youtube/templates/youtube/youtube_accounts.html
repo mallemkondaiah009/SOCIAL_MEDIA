@@ -190,7 +190,29 @@
       min-width: 0;
     }
 
-    .status-dot {
+    .channel-logo {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    background: #fff;
+    flex-shrink: 0;
+  }
+
+  .channel-logo-fallback {
+    width: 48px;
+    height: 48px;
+    border: 1px solid #fecaca;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+  }
+
+  .status-dot {
       width: 10px;
       height: 10px;
       background: var(--green);
@@ -370,12 +392,18 @@
         return;
       }
 
-      container.innerHTML = accounts.map(acc => `
+      container.innerHTML = accounts.map(acc => {
+        const name = acc.channel_title || 'YouTube Channel';
+        const logoHtml = acc.channel_logo_url
+          ? `<img class="channel-logo" src="${escapeHtml(acc.channel_logo_url)}" alt="${escapeHtml(name)} logo" />`
+          : `<div class="channel-logo-fallback">${escapeHtml(name.charAt(0).toUpperCase())}</div>`;
+        return `
         <div class="channel-item">
           <div class="channel-meta">
+            ${logoHtml}
             <span class="status-dot"></span>
             <div>
-              <div class="channel-name">${escapeHtml(acc.channel_title || 'YouTube Channel')}</div>
+              <div class="channel-name">${escapeHtml(name)}</div>
               <div class="channel-id">Channel ID: ${escapeHtml(acc.channel_id)}</div>
               <div class="muted" style="font-size:0.75rem;">Updated: ${acc.updated_at ? new Date(acc.updated_at).toLocaleString() : '-'}</div>
             </div>
@@ -385,7 +413,8 @@
             <button class="btn btn-danger-ghost btn-sm" type="button" onclick="disconnectAccount(${acc.id})">Disconnect</button>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     async function disconnectAccount(id) {

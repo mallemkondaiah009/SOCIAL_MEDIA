@@ -46,15 +46,87 @@ def get_youtube_client(account):
     return build('youtube', 'v3', credentials=creds)
 
 
+def _extract_channel_logo(snippet):
+    thumbnails = snippet.get('thumbnails', {})
+    for size in ('medium', 'default', 'high'):
+        url = thumbnails.get(size, {}).get('url')
+        if url:
+            return url
+    return ''
+
+
 def fetch_channel_info(creds):
-    """Return (channel_id, channel_title) for the authenticated YouTube account."""
+    """Return (channel_id, channel_title, channel_logo_url) for the authenticated YouTube account."""
     youtube = build('youtube', 'v3', credentials=creds)
     response = youtube.channels().list(part='snippet', mine=True).execute()
     items = response.get('items', [])
     if not items:
         raise ValueError('No YouTube channel found for this Google account.')
     channel = items[0]
-    return channel['id'], channel['snippet'].get('title', '')
+    snippet = channel.get('snippet', {})
+    return channel['id'], snippet.get('title', ''), _extract_channel_logo(snippet)
+
+
+def fetch_channel_logo(account):
+    """Fetch the profile logo URL for an existing YouTubeAccount."""
+    youtube = get_youtube_client(account)
+    response = youtube.channels().list(part='snippet', id=account.channel_id).execute()
+    items = response.get('items', [])
+    if not items:
+        return ''
+    return _extract_channel_logo(items[0].get('snippet', {}))
+
+
+def fetch_channel_videos(account, max_results=25):
+    """Fetch uploaded videos from a connected YouTube channel's uploads playlist."""
+    youtube = get_youtube_client(account)
+    ch_resp = youtube.channels().list(part='contentDetails', id=account.channel_id).execute()
+    ch_items = ch_resp.get('items', [])
+    if not ch_items:
+        return []
+
+    uploads_playlist_id = (
+        ch_items[0]
+        .get('contentDetails', {})
+        .get('relatedPlaylists', {})
+        .get('uploads')
+    )
+    if not uploads_playlist_id:
+        return []
+
+    pl_resp = youtube.playlistItems().list(
+        part='contentDetails',
+        playlistId=uploads_playlist_id,
+        maxResults=max_results,
+    ).execute()
+    video_ids = [
+        item['contentDetails']['videoId']
+        for item in pl_resp.get('items', [])
+        if item.get('contentDetails', {}).get('videoId')
+    ]
+    if not video_ids:
+        return []
+
+    vids_resp = youtube.videos().list(
+        part='snippet,status,player',
+        id=','.join(video_ids),
+    ).execute()
+
+    results = []
+    for item in vids_resp.get('items', []):
+        vid = item['id']
+        snippet = item.get('snippet', {})
+        status_info = item.get('status', {})
+        player = item.get('player', {})
+        results.append({
+            'youtube_video_id': vid,
+            'title': snippet.get('title', 'Untitled')[:100],
+            'description': snippet.get('description', ''),
+            'privacy_status': status_info.get('privacyStatus', 'private'),
+            'youtube_url': f'https://youtu.be/{vid}',
+            'embed_code': player.get('embedHtml') or build_embed_iframe(vid),
+        })
+    return results
 
 
 def upload_video(account, file_path, title, description='', privacy_status='private'):

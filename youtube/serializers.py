@@ -6,7 +6,7 @@ from .models import VideoRecord, YouTubeAccount
 class YouTubeAccountSerializer(serializers.ModelSerializer):
     class Meta:
         model = YouTubeAccount
-        fields = ['id', 'channel_id', 'channel_title', 'updated_at']
+        fields = ['id', 'channel_id', 'channel_title', 'channel_logo_url', 'is_active', 'updated_at']
 
 
 class VideoRecordSerializer(serializers.ModelSerializer):

@@ -681,7 +681,7 @@
         </h2>
         <div class="toolbar">
           <input id="searchInput" class="search-input" type="search" placeholder="Search title or ID..." />
-          <button class="btn btn-secondary btn-sm" type="button" onclick="loadVideos()">Refresh</button>
+          <button class="btn btn-secondary btn-sm" type="button" onclick="loadVideos(true)">Refresh</button>
         </div>
       </div>
       <div id="videosList" class="videos-grid">
@@ -968,10 +968,11 @@
       `;
     }
 
-    async function loadVideos() {
+    async function loadVideos(forceSync = false) {
       const list = document.getElementById('videosList');
       list.innerHTML = renderLoader('Fetching videos & stats from YouTube...');
-      const res = await fetch('/api/youtube/videos/');
+      const url = forceSync ? '/api/youtube/videos/?sync=1' : '/api/youtube/videos/';
+      const res = await fetch(url);
       allVideos = await res.json();
       renderVideos();
     }
