@@ -18,6 +18,7 @@ from .serializers import (
     YouTubeAccountSerializer,
 )
 from .services import (
+    build_embed_iframe,
     build_oauth_flow,
     delete_video,
     delete_video_comment,
@@ -31,11 +32,18 @@ from .services import (
 )
 
 
-class IndexView(View):
-    """Render the single-page web UI for managing YouTube uploads."""
+class VideoUploadPageView(View):
+    """Render the video upload and management page."""
 
     def get(self, request):
-        return render(request, 'youtube/index.html')
+        return render(request, 'youtube/video_upload.html')
+
+
+class YouTubeAccountsPageView(View):
+    """Render the YouTube accounts page."""
+
+    def get(self, request):
+        return render(request, 'youtube/youtube_accounts.html')
 
 
 class YouTubeAuthView(APIView):
@@ -89,7 +97,7 @@ class YouTubeCallbackView(APIView):
             channel_id=channel_id,
             defaults=defaults,
         )
-        return redirect('/')
+        return redirect('/youtube-accounts/')
 
 
 class YouTubeAccountListView(APIView):
@@ -118,6 +126,11 @@ class VideoListCreateView(APIView):
 
     def get(self, request):
         videos = list(VideoRecord.objects.select_related('account').all())
+        for video in videos:
+            if not video.embed_code:
+                video.embed_code = build_embed_iframe(video.youtube_video_id)
+                video.save(update_fields=['embed_code'])
+
         serialized = VideoRecordSerializer(videos, many=True).data
 
         stats_by_id = {}
@@ -186,6 +199,7 @@ class VideoListCreateView(APIView):
                 os.remove(tmp_path)
 
         video_id = yt_response['id']
+        embed_code = yt_response.get('player', {}).get('embedHtml') or build_embed_iframe(video_id)
         record = VideoRecord.objects.create(
             account=account,
             youtube_video_id=video_id,
@@ -193,6 +207,7 @@ class VideoListCreateView(APIView):
             description=data['description'],
             privacy_status=data['privacy_status'],
             youtube_url=f'https://youtu.be/{video_id}',
+            embed_code=embed_code,
         )
         return Response(VideoRecordSerializer(record).data, status=status.HTTP_201_CREATED)
 

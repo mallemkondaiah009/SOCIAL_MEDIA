@@ -21,6 +21,7 @@ class VideoRecordSerializer(serializers.ModelSerializer):
             'description',
             'privacy_status',
             'youtube_url',
+            'embed_code',
             'channel_title',
             'created_at',
         ]

@@ -68,15 +68,28 @@ def upload_video(account, file_path, title, description='', privacy_status='priv
         },
         'status': {
             'privacyStatus': privacy_status,
+            'embeddable': True,
         },
     }
     media = MediaFileUpload(file_path, chunksize=5 * 1024 * 1024, resumable=True)
-    request = youtube.videos().insert(part='snippet,status', body=body, media_body=media)
+    request = youtube.videos().insert(part='snippet,status,player', body=body, media_body=media)
 
     response = None
     while response is None:
         _, response = request.next_chunk()
     return response
+
+
+def build_embed_iframe(youtube_video_id):
+    """Build standard YouTube iframe embed HTML for a video ID."""
+    return (
+        f'<iframe width="560" height="315" '
+        f'src="https://www.youtube.com/embed/{youtube_video_id}" '
+        f'title="YouTube video player" frameborder="0" '
+        f'allow="accelerometer; autoplay; clipboard-write; encrypted-media; '
+        f'gyroscope; picture-in-picture; web-share" '
+        f'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>'
+    )
 
 
 def delete_video(account, youtube_video_id):
@@ -101,6 +114,7 @@ def update_video(account, youtube_video_id, title, description='', privacy_statu
         },
         'status': {
             'privacyStatus': privacy_status,
+            'embeddable': True,
         },
     }
     return youtube.videos().update(part='snippet,status', body=body).execute()

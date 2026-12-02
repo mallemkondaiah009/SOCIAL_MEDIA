@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube Accounts — YouTube Manager</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --bg-elevated: #f8fafc;
+      --card: #ffffff;
+      --border: #d8dee6;
+      --border-strong: #94a3b8;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --muted: #64748b;
+      --accent: #dc2626;
+      --accent-hover: #b91c1c;
+      --accent-soft: #fef2f2;
+      --green: #16a34a;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0 !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    .page-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.55rem 1rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--text-secondary);
+      background: var(--card);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+
+    .tab-link:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .tab-link.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: #ffffff;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 650;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .count-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.15rem 0.55rem;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      border: 1px solid transparent;
+      padding: 0.62rem 1.05rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: #ffffff;
+      border-color: var(--border);
+      color: var(--text-secondary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-danger-ghost {
+      background: #ffffff;
+      border-color: #fecaca;
+      color: var(--accent);
+    }
+
+    .btn-danger-ghost:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-hover);
+    }
+
+    .btn-sm {
+      padding: 0.38rem 0.72rem;
+      font-size: 0.78rem;
+    }
+
+    .channels-grid {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .channel-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem 1rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .channel-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+
+    .channel-name {
+      font-size: 0.95rem;
+      font-weight: 650;
+    }
+
+    .channel-id {
+      font-size: 0.78rem;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.25rem 1rem;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      font-size: 0.9rem;
+    }
+
+    .toast {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 70;
+      max-width: 380px;
+      padding: 0.8rem 1rem;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow);
+      font-size: 0.86rem;
+      display: none;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .toast.show { display: flex; }
+    .toast.ok { border-color: var(--green); }
+    .toast.err { border-color: var(--accent); }
+
+    .loader-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.9rem;
+      padding: 2.5rem 1rem;
+      border: 1px dashed var(--border);
+      background: var(--bg-elevated);
+    }
+
+    .loader-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 5px;
+      height: 32px;
+    }
+
+    .loader-bars span {
+      width: 6px;
+      height: 10px;
+      background: var(--accent);
+      animation: eq-bounce 0.95s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    .loader-bars span:nth-child(1) { animation-delay: 0s; }
+    .loader-bars span:nth-child(2) { animation-delay: 0.14s; background: var(--text); }
+    .loader-bars span:nth-child(3) { animation-delay: 0.28s; }
+    .loader-bars span:nth-child(4) { animation-delay: 0.42s; background: var(--text); }
+
+    @keyframes eq-bounce {
+      0%, 100% { height: 8px; opacity: 0.45; }
+      50% { height: 32px; opacity: 1; }
+    }
+
+    .loader-label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+    }
+
+    .loader-subbar {
+      width: 160px;
+      height: 3px;
+      background: var(--border);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .loader-subbar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: var(--accent);
+      animation: slide-bar 1.1s ease-in-out infinite;
+    }
+
+    @keyframes slide-bar {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(240%); }
+    }
+
+    @media (max-width: 640px) {
+      .page-wrap { padding: 1rem 0.85rem 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <nav class="page-tabs" aria-label="Pages">
+      <a class="tab-link" href="/">Video Upload</a>
+      <a class="tab-link active" href="/youtube-accounts/">YouTube Accounts</a>
+    </nav>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">
+          Connected YouTube Accounts
+          <span id="channelCount" class="count-badge">0</span>
+        </h2>
+        <a class="btn btn-primary btn-sm" href="/api/youtube/auth/">+ Connect YouTube Account</a>
+      </div>
+      <div id="accountsContainer" class="channels-grid">
+        <div class="loader-box">
+          <div class="loader-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <div class="loader-label">Loading connected accounts...</div>
+          <div class="loader-subbar"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    let toastTimer = null;
+
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(';').shift();
+      return '';
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `toast show ${isError ? 'err' : 'ok'}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 4500);
+    }
+
+    async function loadAccounts() {
+      const res = await fetch('/api/youtube/accounts/');
+      const accounts = await res.json();
+      const container = document.getElementById('accountsContainer');
+      document.getElementById('channelCount').textContent = accounts.length;
+
+      if (!accounts.length) {
+        container.innerHTML = '<div class="empty-state">No YouTube account connected yet. Click <strong>+ Connect YouTube Account</strong> above.</div>';
+        return;
+      }
+
+      container.innerHTML = accounts.map(acc => `
+        <div class="channel-item">
+          <div class="channel-meta">
+            <span class="status-dot"></span>
+            <div>
+              <div class="channel-name">${escapeHtml(acc.channel_title || 'YouTube Channel')}</div>
+              <div class="channel-id">Channel ID: ${escapeHtml(acc.channel_id)}</div>
+              <div class="muted" style="font-size:0.75rem;">Updated: ${acc.updated_at ? new Date(acc.updated_at).toLocaleString() : '-'}</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:0.5rem;">
+            <a class="btn btn-secondary btn-sm" href="/">Video Upload</a>
+            <button class="btn btn-danger-ghost btn-sm" type="button" onclick="disconnectAccount(${acc.id})">Disconnect</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function disconnectAccount(id) {
+      if (!confirm('Disconnect this YouTube account from the app?')) return;
+      const res = await fetch(`/api/youtube/accounts/${id}/`, {
+        method: 'DELETE',
+        headers: { 'X-CSRFToken': getCookie('csrftoken') }
+      });
+      if (res.ok) {
+        showToast('Account disconnected.');
+        await loadAccounts();
+      } else {
+        showToast('Failed to disconnect account.', true);
+      }
+    }
+
+    loadAccounts();
+  </script>
+</body>
+</html>

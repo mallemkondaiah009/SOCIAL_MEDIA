@@ -31,6 +31,7 @@ class VideoRecord(models.Model):
     description = models.TextField(blank=True, default='')
     privacy_status = models.CharField(max_length=16, choices=PRIVACY_CHOICES, default='private')
     youtube_url = models.URLField()
+    embed_code = models.TextField(blank=True, default='')
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
