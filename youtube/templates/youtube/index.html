@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Studio — YouTube Video Manager</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --bg-elevated: #f8fafc;
+      --card: #ffffff;
+      --card-hover: #f8fafc;
+      --border: #d8dee6;
+      --border-strong: #94a3b8;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --muted: #64748b;
+      --accent: #dc2626;
+      --accent-hover: #b91c1c;
+      --accent-soft: #fef2f2;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --radius: 0px;
+      --radius-sm: 0px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0 !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Main layout */
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+      display: grid;
+      grid-template-columns: minmax(320px, 430px) minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .stack {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .count-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-secondary);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 0.62rem 1.05rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      border-color: var(--border);
+      color: var(--text-secondary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-danger-ghost {
+      background: #ffffff;
+      border-color: #fecaca;
+      color: var(--accent);
+    }
+
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-hover);
+    }
+
+    .btn-sm {
+      padding: 0.38rem 0.72rem;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn:disabled {
+      opacity: 0.58;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Channels */
+    .channels-list {
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .channel-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.7rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .channel-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 3px var(--green-soft);
+      flex-shrink: 0;
+    }
+
+    .channel-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .channel-id {
+      font-size: 0.75rem;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Form */
+    .field {
+      margin-bottom: 1rem;
+    }
+
+    .field-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.38rem;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .char-count {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="search"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="search"]:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 84px;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      position: relative;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      padding: 1.25rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(239, 68, 68, 0.05);
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .dropzone-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .dropzone-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    .preview-box {
+      display: none;
+      margin-top: 0.75rem;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000;
+    }
+
+    .preview-box video {
+      width: 100%;
+      max-height: 190px;
+      display: block;
+    }
+
+    .preview-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0.7rem;
+      background: var(--bg-elevated);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Videos list */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex: 1;
+      justify-content: flex-end;
+      min-width: 200px;
+    }
+
+    .search-input {
+      max-width: 240px;
+      padding: 0.45rem 0.75rem !important;
+      font-size: 0.83rem !important;
+    }
+
+    .videos-grid {
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .video-card {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .video-card:hover {
+      border-color: var(--border-strong);
+      background: var(--card-hover);
+    }
+
+    .video-left {
+      display: flex;
+      gap: 0.85rem;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .video-thumb {
+      width: 48px;
+      height: 48px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1px solid #fecaca;
+    }
+
+    .video-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .video-title {
+      font-size: 0.96rem;
+      font-weight: 650;
+      color: var(--text);
+      margin-bottom: 0.25rem;
+      word-break: break-word;
+    }
+
+    .video-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 0.45rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .video-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.75rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .pill-private { background: var(--amber-soft); color: var(--amber); border: 1px solid #fde68a; }
+    .pill-unlisted { background: var(--blue-soft); color: var(--blue); border: 1px solid #bfdbfe; }
+    .pill-public { background: var(--green-soft); color: var(--green); border: 1px solid #bbf7d0; }
+    .pill-channel { background: #f1f5f9; color: var(--text-secondary); border: 1px solid var(--border); }
+
+    .video-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.25rem 1rem;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 50;
+      max-width: 380px;
+      padding: 0.8rem 1rem;
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow);
+      font-size: 0.86rem;
+      display: none;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .toast.show { display: flex; }
+    .toast.ok { border-color: var(--green); }
+    .toast.err { border-color: var(--accent); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      place-items: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open { display: grid; }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+    }
+
+    .modal h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1.05rem;
+    }
+
+    .modal p {
+      margin: 0 0 1.25rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+    }
+
+    .modal-wide {
+      max-width: 560px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .comments-scroll {
+      overflow-y: auto;
+      max-height: 360px;
+      display: grid;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-right: 0.25rem;
+    }
+
+    .comment-box {
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      padding: 0.75rem;
+    }
+
+    .comment-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .comment-author {
+      font-weight: 650;
+      color: var(--text);
+    }
+
+    .comment-text {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .comment-foot {
+      margin-top: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .replies-list {
+      margin-top: 0.6rem;
+      padding-left: 0.85rem;
+      border-left: 2px solid var(--border);
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .stat-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 0.45rem;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* Spinner */
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Responsive */
+    @media (max-width: 920px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar-inner, .shell {
+        padding-left: 0.9rem;
+        padding-right: 0.9rem;
+      }
+      .video-card {
+        flex-direction: column;
+      }
+      .video-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+      .toolbar {
+        width: 100%;
+        justify-content: stretch;
+      }
+      .search-input {
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <!-- Left Column -->
+    <div class="stack">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            Connected Channels
+            <span id="channelCount" class="count-badge">0</span>
+          </h2>
+          <a class="btn btn-primary btn-sm" href="/api/youtube/auth/">+ Connect Channel</a>
+        </div>
+        <div id="accountsContainer" class="channels-list">
+          <div class="empty-state">Checking connected channels...</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Upload Video</h2>
+        </div>
+        <form id="uploadForm">
+          <div class="field">
+            <div class="field-label-row">
+              <label for="accountSelect">Target Channel</label>
+            </div>
+            <select id="accountSelect" name="account_id" required></select>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="title">Video Title</label>
+              <span id="titleCounter" class="char-count">0 / 100</span>
+            </div>
+            <input id="title" name="title" type="text" maxlength="100" required placeholder="Enter a clear video title..." />
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="description">Description</label>
+            </div>
+            <textarea id="description" name="description" placeholder="Optional description, links, or notes..."></textarea>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="privacy">Visibility</label>
+            </div>
+            <select id="privacy" name="privacy_status">
+              <option value="private" selected>Private (recommended for testing)</option>
+              <option value="unlisted">Unlisted</option>
+              <option value="public">Public</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label>Video File</label>
+            </div>
+            <div id="dropzone" class="dropzone">
+              <input id="video" name="video" type="file" accept="video/*" required />
+              <div class="dropzone-title">Drop your video here or click to browse</div>
+              <div class="dropzone-sub">MP4, MOV, WebM, AVI supported</div>
+            </div>
+            <div id="previewBox" class="preview-box">
+              <video id="videoPreview" controls muted></video>
+              <div class="preview-meta">
+                <span id="fileNameLabel"></span>
+                <span id="fileSizeLabel"></span>
+              </div>
+            </div>
+          </div>
+
+          <button id="uploadBtn" class="btn btn-primary btn-full" type="submit">
+            Upload to YouTube
+          </button>
+        </form>
+      </section>
+    </div>
+
+    <!-- Right Column -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">
+          Uploaded Videos
+          <span id="videoCount" class="count-badge">0</span>
+        </h2>
+        <div class="toolbar">
+          <input id="searchInput" class="search-input" type="search" placeholder="Search title or ID..." />
+          <button class="btn btn-secondary btn-sm" type="button" onclick="loadVideos()">Refresh</button>
+        </div>
+      </div>
+      <div id="videosList" class="videos-grid">
+        <div class="empty-state">Loading videos...</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Edit Video Modal -->
+  <div id="editModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal">
+      <h3 id="editModalTitle" style="margin-bottom: 1rem;">Edit Video Details</h3>
+      <form id="editForm">
+        <div class="field">
+          <div class="field-label-row">
+            <label for="editTitle">Video Title</label>
+            <span id="editTitleCounter" class="char-count">0 / 100</span>
+          </div>
+          <input id="editTitle" type="text" maxlength="100" required />
+        </div>
+        <div class="field">
+          <div class="field-label-row">
+            <label for="editDescription">Description</label>
+          </div>
+          <textarea id="editDescription" rows="3"></textarea>
+        </div>
+        <div class="field">
+          <div class="field-label-row">
+            <label for="editPrivacy">Visibility</label>
+          </div>
+          <select id="editPrivacy">
+            <option value="private">Private</option>
+            <option value="unlisted">Unlisted</option>
+            <option value="public">Public</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary btn-sm" type="button" onclick="closeEditModal()">Cancel</button>
+          <button id="saveEditBtn" class="btn btn-primary btn-sm" type="submit">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Comments Modal -->
+  <div id="commentsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="commentsModalTitle">
+    <div class="modal modal-wide">
+      <div class="card-header" style="margin-bottom: 0.75rem;">
+        <h3 id="commentsModalTitle" style="margin: 0;">Comments</h3>
+        <button class="btn btn-secondary btn-sm" type="button" onclick="closeCommentsModal()">Close</button>
+      </div>
+      <div id="commentsContainer" class="comments-scroll">
+        <div class="empty-state">Loading comments...</div>
+      </div>
+      <form id="commentForm">
+        <div id="replyBanner" class="muted" style="display:none; font-size:0.78rem; margin-bottom:0.35rem;">
+          Replying to comment • <a href="#" onclick="cancelReply(event)" style="color:var(--accent);">Cancel</a>
+        </div>
+        <div class="field" style="margin-bottom: 0.65rem;">
+          <textarea id="commentInput" rows="2" required placeholder="Write a comment..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button id="postCommentBtn" class="btn btn-primary btn-sm" type="submit">Post Comment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal">
+      <h3 id="deleteModalTitle">Delete video from YouTube?</h3>
+      <p id="deleteModalBody">This will permanently remove the video from your YouTube channel.</p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary btn-sm" type="button" onclick="closeDeleteModal()">Cancel</button>
+        <button id="confirmDeleteBtn" class="btn btn-primary btn-sm" type="button">Delete Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    let allVideos = [];
+    let pendingDeleteId = null;
+    let pendingEditId = null;
+    let activeCommentsVideoId = null;
+    let currentComments = [];
+    let editingCommentId = null;
+    let replyParentId = null;
+    let previewObjectUrl = null;
+    let toastTimer = null;
+
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(';').shift();
+      return '';
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 B';
+      const units = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(1024));
+      return `${(bytes / Math.pow(1024, i)).toFixed(1)} ${units[i]}`;
+    }
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `toast show ${isError ? 'err' : 'ok'}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 4500);
+    }
+
+    async function loadAccounts() {
+      const res = await fetch('/api/youtube/accounts/');
+      const accounts = await res.json();
+      const container = document.getElementById('accountsContainer');
+      const select = document.getElementById('accountSelect');
+      const count = document.getElementById('channelCount');
+      const uploadBtn = document.getElementById('uploadBtn');
+
+      count.textContent = accounts.length;
+
+      if (!accounts.length) {
+        container.innerHTML = '<div class="empty-state">No YouTube channel connected yet. Click <strong>+ Connect Channel</strong> to get started.</div>';
+        select.innerHTML = '<option value="">No channel connected</option>';
+        uploadBtn.disabled = true;
+        return;
+      }
+
+      uploadBtn.disabled = false;
+      container.innerHTML = accounts.map(acc => `
+        <div class="channel-item">
+          <div class="channel-meta">
+            <span class="status-dot"></span>
+            <div style="min-width:0;">
+              <div class="channel-name">${escapeHtml(acc.channel_title || 'YouTube Channel')}</div>
+              <div class="channel-id">${escapeHtml(acc.channel_id)}</div>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" type="button" onclick="disconnectAccount(${acc.id})">Disconnect</button>
+        </div>
+      `).join('');
+
+      select.innerHTML = accounts.map(acc => `
+        <option value="${acc.id}">${escapeHtml(acc.channel_title || acc.channel_id)}</option>
+      `).join('');
+    }
+
+    async function disconnectAccount(id) {
+      const res = await fetch(`/api/youtube/accounts/${id}/`, {
+        method: 'DELETE',
+        headers: { 'X-CSRFToken': getCookie('csrftoken') }
+      });
+      if (res.ok) {
+        showToast('Channel disconnected locally.');
+        await loadAccounts();
+      } else {
+        showToast('Failed to disconnect channel.', true);
+      }
+    }
+
+    function renderVideos() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = allVideos.filter(v =>
+        v.title.toLowerCase().includes(query) ||
+        v.youtube_video_id.toLowerCase().includes(query)
+      );
+
+      document.getElementById('videoCount').textContent = allVideos.length;
+      const list = document.getElementById('videosList');
+
+      if (!filtered.length) {
+        list.innerHTML = allVideos.length
+          ? '<div class="empty-state">No videos match your search.</div>'
+          : '<div class="empty-state">No videos uploaded yet. Upload your first video on the left.</div>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(v => {
+        const privacyClass = `pill-${escapeHtml(v.privacy_status || 'private')}`;
+        return `
+          <article class="video-card">
+            <div class="video-left">
+              <div class="video-thumb" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+              </div>
+              <div class="video-info">
+                <div class="video-title">${escapeHtml(v.title)}</div>
+                ${v.description ? `<div class="video-desc">${escapeHtml(v.description)}</div>` : ''}
+                <div class="video-tags">
+                  <span class="pill ${privacyClass}">${escapeHtml(v.privacy_status)}</span>
+                  <span class="pill pill-channel">${escapeHtml(v.channel_title || 'YouTube')}</span>
+                  <span class="muted">ID: ${escapeHtml(v.youtube_video_id)}</span>
+                </div>
+                <div class="stat-row">
+                  <span>Views: ${Number(v.view_count || 0).toLocaleString()}</span>
+                  <span>Likes: ${Number(v.like_count || 0).toLocaleString()}</span>
+                  <span>Comments: ${Number(v.comment_count || 0).toLocaleString()}</span>
+                </div>
+              </div>
+            </div>
+            <div class="video-actions">
+              <a class="btn btn-secondary btn-sm" href="${escapeHtml(v.youtube_url)}" target="_blank" rel="noopener">Watch</a>
+              <button class="btn btn-secondary btn-sm" type="button" onclick="openCommentsModal('${escapeHtml(v.youtube_video_id)}', '${escapeHtml(v.title)}')">Comments</button>
+              <button class="btn btn-secondary btn-sm" type="button" onclick="openEditModal('${escapeHtml(v.youtube_video_id)}')">Edit</button>
+              <button class="btn btn-danger-ghost btn-sm" type="button" onclick="openDeleteModal('${escapeHtml(v.youtube_video_id)}', '${escapeHtml(v.title)}')">Delete</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    async function loadVideos() {
+      const res = await fetch('/api/youtube/videos/');
+      allVideos = await res.json();
+      renderVideos();
+    }
+
+    function openEditModal(videoId) {
+      const video = allVideos.find(v => v.youtube_video_id === videoId);
+      if (!video) return;
+      pendingEditId = videoId;
+      const titleInput = document.getElementById('editTitle');
+      titleInput.value = video.title || '';
+      document.getElementById('editTitleCounter').textContent = `${titleInput.value.length} / 100`;
+      document.getElementById('editDescription').value = video.description || '';
+      document.getElementById('editPrivacy').value = video.privacy_status || 'private';
+      document.getElementById('editModal').classList.add('open');
+    }
+
+    function closeEditModal() {
+      pendingEditId = null;
+      document.getElementById('editModal').classList.remove('open');
+    }
+
+    document.getElementById('editTitle').addEventListener('input', (e) => {
+      document.getElementById('editTitleCounter').textContent = `${e.target.value.length} / 100`;
+    });
+
+    document.getElementById('editForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!pendingEditId) return;
+      const btn = document.getElementById('saveEditBtn');
+      const videoId = pendingEditId;
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      try {
+        const res = await fetch(`/api/youtube/videos/${encodeURIComponent(videoId)}/`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+          },
+          body: JSON.stringify({
+            title: document.getElementById('editTitle').value,
+            description: document.getElementById('editDescription').value,
+            privacy_status: document.getElementById('editPrivacy').value,
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          showToast(`Updated video ${videoId} on YouTube.`);
+          closeEditModal();
+          await loadVideos();
+        } else {
+          showToast(data.detail || JSON.stringify(data), true);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Changes';
+      }
+    });
+
+    async function openCommentsModal(videoId, title) {
+      activeCommentsVideoId = videoId;
+      cancelReply();
+      document.getElementById('commentsModalTitle').textContent = `Comments — ${title}`;
+      document.getElementById('commentsModal').classList.add('open');
+      await fetchComments();
+    }
+
+    function closeCommentsModal() {
+      activeCommentsVideoId = null;
+      currentComments = [];
+      editingCommentId = null;
+      cancelReply();
+      document.getElementById('commentsModal').classList.remove('open');
+    }
+
+    function startReply(commentId, author) {
+      replyParentId = commentId;
+      const banner = document.getElementById('replyBanner');
+      banner.innerHTML = `Replying to <strong>${escapeHtml(author)}</strong> • <a href="#" onclick="cancelReply(event)" style="color:var(--accent);">Cancel</a>`;
+      banner.style.display = 'block';
+      document.getElementById('commentInput').focus();
+    }
+
+    function cancelReply(e) {
+      if (e) e.preventDefault();
+      replyParentId = null;
+      document.getElementById('replyBanner').style.display = 'none';
+    }
+
+    function startEditComment(commentId) {
+      editingCommentId = commentId;
+      renderCommentsList();
+    }
+
+    function cancelEditComment() {
+      editingCommentId = null;
+      renderCommentsList();
+    }
+
+    async function saveEditComment(commentId) {
+      if (!activeCommentsVideoId) return;
+      const input = document.getElementById(`edit-comment-input-${commentId}`);
+      const text = input ? input.value.trim() : '';
+      if (!text) return;
+
+      const res = await fetch(
+        `/api/youtube/videos/${encodeURIComponent(activeCommentsVideoId)}/comments/${encodeURIComponent(commentId)}/`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+          },
+          body: JSON.stringify({ text })
+        }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        editingCommentId = null;
+        showToast('Comment updated on YouTube.');
+        for (const c of currentComments) {
+          if (c.id === commentId) c.text = data.text || text;
+          if (c.replies) {
+            for (const r of c.replies) {
+              if (r.id === commentId) r.text = data.text || text;
+            }
+          }
+        }
+        renderCommentsList();
+      } else {
+        showToast(data.detail || 'Failed to update comment.', true);
+      }
+    }
+
+    async function deleteComment(commentId) {
+      if (!activeCommentsVideoId) return;
+      if (!confirm('Delete this comment from YouTube?')) return;
+
+      const res = await fetch(
+        `/api/youtube/videos/${encodeURIComponent(activeCommentsVideoId)}/comments/${encodeURIComponent(commentId)}/`,
+        {
+          method: 'DELETE',
+          headers: { 'X-CSRFToken': getCookie('csrftoken') }
+        }
+      );
+      if (res.ok) {
+        showToast('Comment deleted from YouTube.');
+        currentComments = currentComments
+          .filter(c => c.id !== commentId)
+          .map(c => ({
+            ...c,
+            replies: (c.replies || []).filter(r => r.id !== commentId)
+          }));
+        renderCommentsList();
+        await loadVideos();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        showToast(data.detail || 'Failed to delete comment.', true);
+      }
+    }
+
+    function renderCommentBody(c, isReply = false) {
+      if (editingCommentId === c.id) {
+        return `
+          <div style="margin-top:0.35rem;">
+            <textarea id="edit-comment-input-${escapeHtml(c.id)}" rows="2" style="margin-bottom:0.4rem;">${escapeHtml(c.text)}</textarea>
+            <div style="display:flex; gap:0.4rem; justify-content:flex-end;">
+              <button class="btn btn-secondary btn-sm" type="button" onclick="cancelEditComment()">Cancel</button>
+              <button class="btn btn-primary btn-sm" type="button" onclick="saveEditComment('${escapeHtml(c.id)}')">Save</button>
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div class="comment-text">${escapeHtml(c.text)}</div>
+        <div class="comment-foot">
+          <span>Likes: ${Number(c.like_count || 0)}</span>
+          ${!isReply ? `<button class="btn btn-secondary btn-sm" type="button" onclick="startReply('${escapeHtml(c.id)}', '${escapeHtml(c.author)}')">Reply</button>` : ''}
+          <button class="btn btn-secondary btn-sm" type="button" onclick="startEditComment('${escapeHtml(c.id)}')">Edit</button>
+          <button class="btn btn-danger-ghost btn-sm" type="button" onclick="deleteComment('${escapeHtml(c.id)}')">Delete</button>
+        </div>
+      `;
+    }
+
+    function renderCommentsList() {
+      const container = document.getElementById('commentsContainer');
+      if (!currentComments.length) {
+        container.innerHTML = '<div class="empty-state">No comments yet.</div>';
+        return;
+      }
+
+      container.innerHTML = currentComments.map(c => `
+        <div class="comment-box">
+          <div class="comment-head">
+            <span class="comment-author">${escapeHtml(c.author)}</span>
+            <span class="muted">${c.published_at ? new Date(c.published_at).toLocaleDateString() : ''}</span>
+          </div>
+          ${renderCommentBody(c, false)}
+          ${(c.replies && c.replies.length) ? `
+            <div class="replies-list">
+              ${c.replies.map(r => `
+                <div>
+                  <div class="comment-head">
+                    <span class="comment-author">${escapeHtml(r.author)}</span>
+                    <span class="muted">${r.published_at ? new Date(r.published_at).toLocaleDateString() : ''}</span>
+                  </div>
+                  ${renderCommentBody(r, true)}
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    async function fetchComments() {
+      if (!activeCommentsVideoId) return;
+      const container = document.getElementById('commentsContainer');
+      container.innerHTML = '<div class="empty-state">Loading comments...</div>';
+
+      const res = await fetch(`/api/youtube/videos/${encodeURIComponent(activeCommentsVideoId)}/comments/`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        container.innerHTML = `<div class="empty-state">${escapeHtml(data.detail || 'Failed to load comments.')}</div>`;
+        return;
+      }
+
+      if (data.disabled) {
+        currentComments = [];
+        container.innerHTML = '<div class="empty-state">Comments are disabled for this video.</div>';
+        return;
+      }
+
+      currentComments = data.comments || [];
+      renderCommentsList();
+    }
+
+    document.getElementById('commentForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activeCommentsVideoId) return;
+      const input = document.getElementById('commentInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const parentId = replyParentId;
+      const btn = document.getElementById('postCommentBtn');
+      btn.disabled = true;
+      btn.textContent = 'Posting...';
+
+      try {
+        const res = await fetch(`/api/youtube/videos/${encodeURIComponent(activeCommentsVideoId)}/comments/`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+          },
+          body: JSON.stringify({ text, parent_id: parentId })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          input.value = '';
+          cancelReply();
+          showToast(parentId ? 'Reply posted to YouTube.' : 'Comment posted to YouTube.');
+          if (parentId) {
+            const parent = currentComments.find(c => c.id === parentId);
+            if (parent) {
+              parent.replies = parent.replies || [];
+              parent.replies.push(data);
+            }
+          } else {
+            currentComments.unshift({ ...data, replies: [] });
+          }
+          renderCommentsList();
+          await loadVideos();
+        } else {
+          showToast(data.detail || 'Failed to post comment.', true);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Post Comment';
+      }
+    });
+
+    function openDeleteModal(videoId, title) {
+      pendingDeleteId = videoId;
+      document.getElementById('deleteModalBody').textContent =
+        `Are you sure you want to permanently delete "${title}" (${videoId}) from YouTube?`;
+      document.getElementById('deleteModal').classList.add('open');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      document.getElementById('deleteModal').classList.remove('open');
+    }
+
+    document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+      if (!pendingDeleteId) return;
+      const btn = document.getElementById('confirmDeleteBtn');
+      const videoId = pendingDeleteId;
+      btn.disabled = true;
+      btn.textContent = 'Deleting...';
+
+      try {
+        const res = await fetch(`/api/youtube/videos/${encodeURIComponent(videoId)}/`, {
+          method: 'DELETE',
+          headers: { 'X-CSRFToken': getCookie('csrftoken') }
+        });
+        if (res.ok) {
+          showToast(`Deleted video ${videoId} from YouTube.`);
+          closeDeleteModal();
+          await loadVideos();
+        } else {
+          const err = await res.json().catch(() => ({}));
+          showToast(err.detail || 'Failed to delete video.', true);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Delete Permanently';
+      }
+    });
+
+    // Title character counter
+    document.getElementById('title').addEventListener('input', (e) => {
+      document.getElementById('titleCounter').textContent = `${e.target.value.length} / 100`;
+    });
+
+    // Search filter
+    document.getElementById('searchInput').addEventListener('input', renderVideos);
+
+    // Drag & drop + preview
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('video');
+
+    function handleFileSelection(file) {
+      const previewBox = document.getElementById('previewBox');
+      const previewVideo = document.getElementById('videoPreview');
+      if (previewObjectUrl) {
+        URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl = null;
+      }
+      if (!file) {
+        previewBox.style.display = 'none';
+        return;
+      }
+      previewObjectUrl = URL.createObjectURL(file);
+      previewVideo.src = previewObjectUrl;
+      document.getElementById('fileNameLabel').textContent = file.name;
+      document.getElementById('fileSizeLabel').textContent = formatBytes(file.size);
+      previewBox.style.display = 'block';
+    }
+
+    fileInput.addEventListener('change', (e) => handleFileSelection(e.target.files[0]));
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', () => dropzone.classList.remove('dragover'));
+
+    // Upload submit
+    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('uploadBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Uploading to YouTube...';
+
+      try {
+        const formData = new FormData(e.target);
+        const res = await fetch('/api/youtube/videos/', {
+          method: 'POST',
+          headers: { 'X-CSRFToken': getCookie('csrftoken') },
+          body: formData
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          showToast(`Uploaded! Video ID: ${data.youtube_video_id}`);
+          e.target.reset();
+          document.getElementById('titleCounter').textContent = '0 / 100';
+          handleFileSelection(null);
+          await loadAccounts();
+          await loadVideos();
+        } else {
+          showToast(data.detail || JSON.stringify(data), true);
+        }
+      } catch (err) {
+        showToast('Upload failed: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Upload to YouTube';
+      }
+    });
+
+    loadAccounts();
+    loadVideos();
+  </script>
+</body>
+</html>
