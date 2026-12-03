@@ -273,9 +273,17 @@ def update_video_comment(account, comment_id, text):
 
 
 def delete_video_comment(account, comment_id):
-    """Delete a YouTube comment or reply by its ID."""
+    """Delete a comment authored by the channel, or reject another user's comment on an owned video."""
     youtube = get_youtube_client(account)
-    youtube.comments().delete(id=comment_id).execute()
+    try:
+        youtube.comments().delete(id=comment_id).execute()
+    except HttpError:
+        # YouTube only allows comments.delete() for your own comments;
+        # channel owners remove other users' comments via setModerationStatus('rejected').
+        youtube.comments().setModerationStatus(
+            id=comment_id,
+            moderationStatus='rejected',
+        ).execute()
 
 
 def post_video_comment(account, youtube_video_id, text, parent_id=None):
