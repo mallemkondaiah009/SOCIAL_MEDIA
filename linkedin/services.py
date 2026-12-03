@@ -61,6 +61,42 @@ def fetch_linkedin_profile(access_token):
     )
 
 
+def fetch_linkedin_organizations(access_token):
+    """Fetch LinkedIn Company Pages where the user is an approved administrator."""
+    headers = _rest_headers(access_token)
+    resp = requests.get(
+        'https://api.linkedin.com/rest/organizationAcls?q=roleAssignee&role=ADMINISTRATOR&state=APPROVED',
+        headers=headers,
+        timeout=30,
+    )
+    resp.raise_for_status()
+    elements = resp.json().get('elements', [])
+
+    orgs = []
+    seen = set()
+    for elem in elements:
+        org_urn = elem.get('organization') or ''
+        if not org_urn or org_urn in seen:
+            continue
+        seen.add(org_urn)
+        org_id = org_urn.split(':')[-1]
+        org_name = f'LinkedIn Page ({org_id})'
+        logo_url = ''
+        try:
+            org_resp = requests.get(
+                f'https://api.linkedin.com/rest/organizations/{org_id}',
+                headers=headers,
+                timeout=30,
+            )
+            if org_resp.ok:
+                org_data = org_resp.json()
+                org_name = org_data.get('localizedName') or org_name
+        except requests.RequestException:
+            pass
+        orgs.append((org_urn, org_name, logo_url))
+    return orgs
+
+
 def upload_linkedin_video(account, file_path, commentary='', visibility='PUBLIC'):
     """Upload a video to LinkedIn in 3 steps (init -> PUT chunks -> finalize -> create post)."""
     headers = _rest_headers(account.access_token)
@@ -147,6 +183,16 @@ def upload_linkedin_video(account, file_path, commentary='', visibility='PUBLIC'
     post_resp.raise_for_status()
     post_urn = post_resp.headers.get('x-restli-id') or post_resp.headers.get('X-RestLi-Id') or ''
     return post_urn, video_urn
+
+
+def build_linkedin_embed_iframe(post_urn):
+    """Build standard LinkedIn iframe embed HTML for a post URN."""
+    if not post_urn:
+        return ''
+    return (
+        f'<iframe src="https://www.linkedin.com/embed/feed/update/{post_urn}?collapsed=1" '
+        f'height="532" width="504" frameborder="0" allowfullscreen="" title="Embedded post"></iframe>'
+    )
 
 
 def update_linkedin_post(account, post_urn, commentary):

@@ -22,8 +22,10 @@ from .serializers import (
 )
 from .services import (
     build_linkedin_auth_url,
+    build_linkedin_embed_iframe,
     delete_linkedin_post,
     exchange_code_for_token,
+    fetch_linkedin_organizations,
     fetch_linkedin_profile,
     update_linkedin_post,
     upload_linkedin_video,
@@ -84,6 +86,7 @@ class LinkedInCallbackView(APIView):
 
         person_urn, full_name, email, avatar_url = fetch_linkedin_profile(access_token)
         defaults = {
+            'account_type': 'person',
             'full_name': full_name,
             'email': email,
             'avatar_url': avatar_url,
@@ -95,6 +98,24 @@ class LinkedInCallbackView(APIView):
             defaults['refresh_token'] = token_data['refresh_token']
 
         LinkedInAccount.objects.update_or_create(person_urn=person_urn, defaults=defaults)
+
+        try:
+            for org_urn, org_name, org_logo in fetch_linkedin_organizations(access_token):
+                org_defaults = {
+                    'account_type': 'organization',
+                    'full_name': org_name,
+                    'email': '',
+                    'avatar_url': org_logo,
+                    'is_active': True,
+                    'access_token': access_token,
+                    'expires_at': expires_at,
+                }
+                if token_data.get('refresh_token'):
+                    org_defaults['refresh_token'] = token_data['refresh_token']
+                LinkedInAccount.objects.update_or_create(person_urn=org_urn, defaults=org_defaults)
+        except requests.RequestException:
+            pass
+
         return redirect('/social-accounts/')
 
 
@@ -102,7 +123,7 @@ class LinkedInAccountListView(APIView):
     """List active connected LinkedIn accounts."""
 
     def get(self, request):
-        accounts = LinkedInAccount.objects.filter(is_active=True)
+        accounts = LinkedInAccount.objects.filter(is_active=True).order_by('account_type', 'full_name')
         return Response(LinkedInAccountSerializer(accounts, many=True).data)
 
 
@@ -126,7 +147,11 @@ class LinkedInPostListCreateView(APIView):
     parser_classes = [MultiPartParser, FormParser]
 
     def get(self, request):
-        posts = LinkedInPost.objects.select_related('account').filter(account__is_active=True)
+        posts = list(LinkedInPost.objects.select_related('account').filter(account__is_active=True))
+        for post in posts:
+            if not post.embed_code and post.post_urn:
+                post.embed_code = build_linkedin_embed_iframe(post.post_urn)
+                post.save(update_fields=['embed_code'])
         return Response(LinkedInPostSerializer(posts, many=True).data)
 
     def post(self, request):
@@ -138,7 +163,10 @@ class LinkedInPostListCreateView(APIView):
         if account_id:
             account = LinkedInAccount.objects.filter(pk=account_id, is_active=True).first()
         else:
-            account = LinkedInAccount.objects.filter(is_active=True).first()
+            account = (
+                LinkedInAccount.objects.filter(is_active=True, account_type='organization').first()
+                or LinkedInAccount.objects.filter(is_active=True).first()
+            )
 
         if not account:
             return Response(
@@ -174,13 +202,15 @@ class LinkedInPostListCreateView(APIView):
                 os.remove(tmp_path)
 
         post_url = f'https://www.linkedin.com/feed/update/{post_urn}/' if post_urn else ''
+        final_urn = post_urn or video_urn
         record = LinkedInPost.objects.create(
             account=account,
-            post_urn=post_urn or video_urn,
+            post_urn=final_urn,
             video_urn=video_urn,
             commentary=data['commentary'],
             visibility=data['visibility'],
             post_url=post_url,
+            embed_code=build_linkedin_embed_iframe(final_urn),
         )
         return Response(LinkedInPostSerializer(record).data, status=status.HTTP_201_CREATED)
 

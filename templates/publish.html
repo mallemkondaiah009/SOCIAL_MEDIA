@@ -520,7 +520,10 @@
       } else {
         liSelect.disabled = false;
         liSlot.innerHTML = '';
-        liSelect.innerHTML = liAccounts.map(a => `<option value="${a.id}">${escapeHtml(a.full_name || a.person_urn)}</option>`).join('');
+        liSelect.innerHTML = liAccounts.map(a => {
+          const tag = a.account_type === 'organization' ? 'Page' : 'Profile';
+          return `<option value="${a.id}">[${tag}] ${escapeHtml(a.full_name || a.person_urn)}</option>`;
+        }).join('');
       }
     }
 

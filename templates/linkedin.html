@@ -189,17 +189,20 @@
     .post-card:hover { border-color: var(--border-strong); background: var(--card-hover); }
     .post-left { display: flex; gap: 0.85rem; min-width: 0; flex: 1; }
 
-    .post-thumb {
-      width: 48px;
-      height: 48px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      display: grid;
-      place-items: center;
+    .post-embed {
+      width: 300px;
+      height: 260px;
       flex-shrink: 0;
-      border: 1px solid #bfdbfe;
-      font-weight: 800;
-      font-size: 1.05rem;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .post-embed iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
     }
 
     .post-info { min-width: 0; flex: 1; }
@@ -446,10 +449,15 @@
     .toast.ok { border-color: var(--green); }
     .toast.err { border-color: var(--danger); }
 
+    @media (max-width: 780px) {
+      .post-card { flex-direction: column; }
+      .post-left { flex-direction: column; width: 100%; }
+      .post-embed { width: 100%; height: 300px; }
+      .post-actions { width: 100%; justify-content: flex-end; }
+    }
+
     @media (max-width: 640px) {
       .page-wrap { padding: 1rem 0.85rem 2.5rem; }
-      .post-card { flex-direction: column; }
-      .post-actions { width: 100%; justify-content: flex-end; }
       .toolbar { width: 100%; }
       .search-input { width: 100%; flex: 1; }
     }
@@ -650,9 +658,10 @@
 
       topAction.innerHTML = '<button class="btn btn-primary btn-sm" type="button" onclick="openUploadModal()">+ Upload Video</button>';
       uploadBtn.disabled = false;
-      select.innerHTML = connectedAccounts.map(acc => `
-        <option value="${acc.id}">${escapeHtml(acc.full_name || acc.person_urn)}</option>
-      `).join('');
+      select.innerHTML = connectedAccounts.map(acc => {
+        const tag = acc.account_type === 'organization' ? 'Page' : 'Profile';
+        return `<option value="${acc.id}">[${tag}] ${escapeHtml(acc.full_name || acc.person_urn)}</option>`;
+      }).join('');
     }
 
     async function openUploadModal() {
@@ -688,10 +697,11 @@
 
       list.innerHTML = filtered.map(p => {
         const visClass = p.visibility === 'CONNECTIONS' ? 'pill-connections' : 'pill-public';
+        const embedHtml = p.embed_code || `<iframe src="https://www.linkedin.com/embed/feed/update/${encodeURIComponent(p.post_urn)}?collapsed=1" height="532" width="504" frameborder="0" allowfullscreen="" title="Embedded post"></iframe>`;
         return `
           <article class="post-card">
             <div class="post-left">
-              <div class="post-thumb" aria-hidden="true">in</div>
+              <div class="post-embed">${embedHtml}</div>
               <div class="post-info">
                 <div class="post-title">${escapeHtml(p.commentary || '(No caption)')}</div>
                 <div class="post-tags">

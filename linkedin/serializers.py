@@ -6,7 +6,16 @@ from .models import LinkedInAccount, LinkedInPost
 class LinkedInAccountSerializer(serializers.ModelSerializer):
     class Meta:
         model = LinkedInAccount
-        fields = ['id', 'person_urn', 'full_name', 'email', 'avatar_url', 'is_active', 'updated_at']
+        fields = [
+            'id',
+            'person_urn',
+            'account_type',
+            'full_name',
+            'email',
+            'avatar_url',
+            'is_active',
+            'updated_at',
+        ]
 
 
 class LinkedInPostSerializer(serializers.ModelSerializer):
@@ -21,6 +30,7 @@ class LinkedInPostSerializer(serializers.ModelSerializer):
             'commentary',
             'visibility',
             'post_url',
+            'embed_code',
             'author_name',
             'created_at',
         ]

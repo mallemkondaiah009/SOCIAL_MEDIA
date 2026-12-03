@@ -6,8 +6,8 @@ from .models import LinkedInAccount, LinkedInPost
 
 @admin.register(LinkedInAccount)
 class LinkedInAccountAdmin(admin.ModelAdmin):
-    list_display = ('full_name', 'person_urn', 'email', 'is_active', 'updated_at')
-    list_filter = ('is_active',)
+    list_display = ('full_name', 'account_type', 'person_urn', 'email', 'is_active', 'updated_at')
+    list_filter = ('account_type', 'is_active')
     search_fields = ('full_name', 'person_urn', 'email')
     readonly_fields = ('person_urn', 'updated_at')
     ordering = ('-updated_at',)

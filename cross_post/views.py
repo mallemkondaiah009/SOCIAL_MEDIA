@@ -2,6 +2,8 @@ import os
 import tempfile
 
 import requests
+from django.shortcuts import render
+from django.views import View
 from googleapiclient.errors import HttpError
 from rest_framework import status
 from rest_framework.parsers import FormParser, MultiPartParser
@@ -9,9 +11,16 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from linkedin.models import LinkedInAccount, LinkedInPost
-from linkedin.services import upload_linkedin_video
+from linkedin.services import build_linkedin_embed_iframe, upload_linkedin_video
 from youtube.models import VideoRecord, YouTubeAccount
 from youtube.services import build_embed_iframe, upload_video
+
+
+class CrossPostPageView(View):
+    """Render the unified multi-platform video upload page."""
+
+    def get(self, request):
+        return render(request, 'publish.html')
 
 
 class MultiPlatformPublishView(APIView):
@@ -90,7 +99,10 @@ class MultiPlatformPublishView(APIView):
                 li_account = (
                     LinkedInAccount.objects.filter(pk=li_id, is_active=True).first()
                     if li_id
-                    else LinkedInAccount.objects.filter(is_active=True).first()
+                    else (
+                        LinkedInAccount.objects.filter(is_active=True, account_type='organization').first()
+                        or LinkedInAccount.objects.filter(is_active=True).first()
+                    )
                 )
                 if not li_account:
                     results['linkedin'] = {'status': 'failed', 'error': 'No active LinkedIn account connected.'}
@@ -104,15 +116,17 @@ class MultiPlatformPublishView(APIView):
                             visibility=linkedin_visibility,
                         )
                         post_url = f'https://www.linkedin.com/feed/update/{post_urn}/' if post_urn else ''
+                        final_urn = post_urn or video_urn
                         LinkedInPost.objects.create(
                             account=li_account,
-                            post_urn=post_urn or video_urn,
+                            post_urn=final_urn,
                             video_urn=video_urn,
                             commentary=caption,
                             visibility=linkedin_visibility,
                             post_url=post_url,
+                            embed_code=build_linkedin_embed_iframe(final_urn),
                         )
-                        results['linkedin'] = {'status': 'published', 'id': post_urn or video_urn, 'url': post_url}
+                        results['linkedin'] = {'status': 'published', 'id': final_urn, 'url': post_url}
                     except requests.HTTPError as exc:
                         detail = exc.response.text if exc.response is not None else str(exc)
                         results['linkedin'] = {'status': 'failed', 'error': f'LinkedIn API error: {detail}'}

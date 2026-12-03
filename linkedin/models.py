@@ -2,9 +2,15 @@ from django.db import models
 
 
 class LinkedInAccount(models.Model):
-    """Stores OAuth 2.0 credentials for a connected LinkedIn profile."""
+    """Stores OAuth 2.0 credentials for a connected LinkedIn profile or Company Page."""
+
+    ACCOUNT_TYPE_CHOICES = [
+        ('person', 'Personal Profile'),
+        ('organization', 'Company Page'),
+    ]
 
     person_urn = models.CharField(max_length=128, unique=True)
+    account_type = models.CharField(max_length=20, choices=ACCOUNT_TYPE_CHOICES, default='person')
     full_name = models.CharField(max_length=255, blank=True, default='')
     email = models.EmailField(blank=True, default='')
     avatar_url = models.URLField(blank=True, default='')
@@ -36,6 +42,7 @@ class LinkedInPost(models.Model):
     commentary = models.TextField(blank=True, default='')
     visibility = models.CharField(max_length=20, choices=VISIBILITY_CHOICES, default='PUBLIC')
     post_url = models.URLField(blank=True, default='')
+    embed_code = models.TextField(blank=True, default='')
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

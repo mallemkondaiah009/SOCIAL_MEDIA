@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'youtube',
     'linkedin',
+    'cross_post',
 ]
 
 MIDDLEWARE = [
@@ -153,5 +154,10 @@ LINKEDIN_REDIRECT_URI = os.getenv(
     'LINKEDIN_REDIRECT_URI',
     'http://localhost:8000/api/linkedin/callback/',
 )
-LINKEDIN_SCOPES = ['openid', 'profile', 'email', 'w_member_social']
+LINKEDIN_SCOPES = [
+    'openid',
+    'profile',
+    'email',
+    'w_member_social',
+]
 LINKEDIN_API_VERSION = os.getenv('LINKEDIN_API_VERSION', '202609')

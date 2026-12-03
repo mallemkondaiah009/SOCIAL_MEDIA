@@ -417,6 +417,7 @@
 
       container.innerHTML = accounts.map(acc => {
         const name = acc.full_name || 'LinkedIn User';
+        const tag = acc.account_type === 'organization' ? 'Company Page' : 'Personal Profile';
         const logoHtml = acc.avatar_url
           ? `<img class="account-logo" src="${escapeHtml(acc.avatar_url)}" alt="${escapeHtml(name)} avatar" />`
           : `<div class="account-logo-fallback fallback-li">${escapeHtml(name.charAt(0).toUpperCase())}</div>`;
@@ -425,7 +426,7 @@
             <div class="account-meta">
               ${logoHtml}
               <div>
-                <div class="account-name">${escapeHtml(name)}</div>
+                <div class="account-name">${escapeHtml(name)} <span class="count-badge" style="margin-left:0.35rem;">${tag}</span></div>
                 <div class="account-id">${escapeHtml(acc.email || acc.person_urn)}</div>
               </div>
             </div>
