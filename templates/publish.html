@@ -340,6 +340,47 @@
     .toast.ok { border-left-color: var(--green); }
     .toast.err { border-left-color: var(--accent); }
 
+    /* 3-Step Wizard */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .step-tab {
+      padding: 0.55rem 0.65rem;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .step-tab.active {
+      border-color: var(--text);
+      background: var(--text);
+      color: #ffffff;
+    }
+
+    .step-tab.done {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .wizard-step { display: none; }
+    .wizard-step.active { display: block; }
+
+    .wizard-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1.15rem;
+    }
+
     .toast-body { flex: 1; min-width: 0; }
     .toast-title { font-size: 0.64rem; line-height: 1.1; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
     .toast-msg { font-size: 0.78rem; line-height: 1.25; font-weight: 500; color: var(--text); word-break: break-word; }
@@ -380,82 +421,109 @@
 
         <h1 class="card-title">Cross-Post Video</h1>
 
+        <div class="stepper" aria-label="Upload steps">
+          <div id="stepTab1" class="step-tab active">1. Platforms &amp; Accounts</div>
+          <div id="stepTab2" class="step-tab">2. Title &amp; Description</div>
+          <div id="stepTab3" class="step-tab">3. Upload Video</div>
+        </div>
+
         <form id="publishForm">
-          <div class="platforms-box">
-            <!-- YouTube target -->
-            <div class="platform-row">
-              <div class="platform-top">
-                <label class="platform-check">
-                  <input id="chkYoutube" type="checkbox" name="platforms" value="youtube" checked />
-                  YouTube
-                </label>
-                <span id="ytConnectSlot"></span>
+          <!-- Step 1: Platforms & Accounts -->
+          <div id="wizardStep1" class="wizard-step active">
+            <div class="platforms-box">
+              <!-- YouTube target -->
+              <div class="platform-row">
+                <div class="platform-top">
+                  <label class="platform-check">
+                    <input id="chkYoutube" type="checkbox" name="platforms" value="youtube" checked />
+                    YouTube
+                  </label>
+                  <span id="ytConnectSlot"></span>
+                </div>
+                <div class="platform-grid">
+                  <select id="ytAccountSelect" name="youtube_account_id"></select>
+                  <select id="ytPrivacySelect" name="youtube_privacy">
+                    <option value="private" selected>Private</option>
+                    <option value="unlisted">Unlisted</option>
+                    <option value="public">Public</option>
+                  </select>
+                </div>
               </div>
-              <div class="platform-grid">
-                <select id="ytAccountSelect" name="youtube_account_id"></select>
-                <select id="ytPrivacySelect" name="youtube_privacy">
-                  <option value="private" selected>Private</option>
-                  <option value="unlisted">Unlisted</option>
-                  <option value="public">Public</option>
-                </select>
+
+              <!-- LinkedIn target -->
+              <div class="platform-row">
+                <div class="platform-top">
+                  <label class="platform-check">
+                    <input id="chkLinkedin" type="checkbox" name="platforms" value="linkedin" checked />
+                    LinkedIn
+                  </label>
+                  <span id="liConnectSlot"></span>
+                </div>
+                <div class="platform-grid">
+                  <select id="liAccountSelect" name="linkedin_account_id"></select>
+                  <select id="liVisibilitySelect" name="linkedin_visibility">
+                    <option value="PUBLIC" selected>Public</option>
+                    <option value="CONNECTIONS">Connections Only</option>
+                  </select>
+                </div>
               </div>
             </div>
 
-            <!-- LinkedIn target -->
-            <div class="platform-row">
-              <div class="platform-top">
-                <label class="platform-check">
-                  <input id="chkLinkedin" type="checkbox" name="platforms" value="linkedin" checked />
-                  LinkedIn
-                </label>
-                <span id="liConnectSlot"></span>
-              </div>
-              <div class="platform-grid">
-                <select id="liAccountSelect" name="linkedin_account_id"></select>
-                <select id="liVisibilitySelect" name="linkedin_visibility">
-                  <option value="PUBLIC" selected>Public</option>
-                  <option value="CONNECTIONS">Connections Only</option>
-                </select>
-              </div>
+            <div class="wizard-nav" style="justify-content: flex-end;">
+              <button class="btn btn-primary" type="button" onclick="goToStep(2)">Next &rarr;</button>
             </div>
           </div>
 
-          <div class="field">
-            <div class="field-label-row">
-              <label for="title">Video Title (YouTube title &amp; fallback caption)</label>
-              <span id="titleCounter" class="char-count">0 / 100</span>
+          <!-- Step 2: Title & Description -->
+          <div id="wizardStep2" class="wizard-step">
+            <div class="field">
+              <div class="field-label-row">
+                <label for="title">Video Title (YouTube title &amp; fallback caption)</label>
+                <span id="titleCounter" class="char-count">0 / 100</span>
+              </div>
+              <input id="title" name="title" type="text" maxlength="100" placeholder="Enter video title..." />
             </div>
-            <input id="title" name="title" type="text" maxlength="100" required placeholder="Enter video title..." />
+
+            <div class="field">
+              <div class="field-label-row">
+                <label for="description">Description / LinkedIn Caption</label>
+              </div>
+              <textarea id="description" name="description" placeholder="Write your description or LinkedIn post caption..."></textarea>
+            </div>
+
+            <div class="wizard-nav">
+              <button class="btn btn-secondary" type="button" onclick="goToStep(1)">&larr; Back</button>
+              <button class="btn btn-primary" type="button" onclick="goToStep(3)">Next &rarr;</button>
+            </div>
           </div>
 
-          <div class="field">
-            <div class="field-label-row">
-              <label for="description">Description / LinkedIn Caption</label>
-            </div>
-            <textarea id="description" name="description" placeholder="Write your description or LinkedIn post caption..."></textarea>
-          </div>
-
-          <div class="field">
-            <div class="field-label-row">
-              <label>Video File</label>
-            </div>
-            <div id="dropzone" class="dropzone">
-              <input id="video" name="video" type="file" accept="video/*" required />
-              <div class="dropzone-title">Drop your video here or click to browse</div>
-              <div class="dropzone-sub">MP4, MOV, WebM supported</div>
-            </div>
-            <div id="previewBox" class="preview-box">
-              <video id="videoPreview" controls muted></video>
-              <div class="preview-meta">
-                <span id="fileNameLabel"></span>
-                <span id="fileSizeLabel"></span>
+          <!-- Step 3: Upload Video -->
+          <div id="wizardStep3" class="wizard-step">
+            <div class="field">
+              <div class="field-label-row">
+                <label>Video File</label>
+              </div>
+              <div id="dropzone" class="dropzone">
+                <input id="video" name="video" type="file" accept="video/*" required />
+                <div class="dropzone-title">Drop your video here or click to browse</div>
+                <div class="dropzone-sub">MP4, MOV, WebM supported</div>
+              </div>
+              <div id="previewBox" class="preview-box">
+                <video id="videoPreview" controls muted></video>
+                <div class="preview-meta">
+                  <span id="fileNameLabel"></span>
+                  <span id="fileSizeLabel"></span>
+                </div>
               </div>
             </div>
-          </div>
 
-          <button id="publishBtn" class="btn btn-primary btn-full" type="submit">
-            Publish to Selected Platforms
-          </button>
+            <div class="wizard-nav">
+              <button class="btn btn-secondary" type="button" onclick="goToStep(2)">&larr; Back</button>
+              <button id="publishBtn" class="btn btn-primary" type="submit">
+                Publish to Selected Platforms
+              </button>
+            </div>
+          </div>
         </form>
       </section>
 
@@ -472,8 +540,47 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
+    let currentStep = 1;
     let previewObjectUrl = null;
     let toastTimer = null;
+
+    function goToStep(step) {
+      if (step > currentStep) {
+        if (currentStep === 1) {
+          const ytChecked = document.getElementById('chkYoutube').checked && !document.getElementById('ytAccountSelect').disabled;
+          const liChecked = document.getElementById('chkLinkedin').checked && !document.getElementById('liAccountSelect').disabled;
+          if (!ytChecked && !liChecked) {
+            showToast('Select at least one connected platform to continue.', true);
+            return;
+          }
+        }
+        if (currentStep === 2) {
+          const ytChecked = document.getElementById('chkYoutube').checked;
+          const titleVal = document.getElementById('title').value.trim();
+          const descVal = document.getElementById('description').value.trim();
+          if (ytChecked && !titleVal) {
+            showToast('Video title is required for YouTube.', true);
+            document.getElementById('title').focus();
+            return;
+          }
+          if (!titleVal && !descVal) {
+            showToast('Please enter a title or description.', true);
+            document.getElementById('title').focus();
+            return;
+          }
+        }
+      }
+
+      currentStep = step;
+      for (let i = 1; i <= 3; i++) {
+        const panel = document.getElementById(`wizardStep${i}`);
+        const tab = document.getElementById(`stepTab${i}`);
+        panel.classList.toggle('active', i === step);
+        tab.classList.remove('active', 'done');
+        if (i === step) tab.classList.add('active');
+        else if (i < step) tab.classList.add('done');
+      }
+    }
 
     function getCookie(name) {
       const value = `; ${document.cookie}`;
